@@ -15,7 +15,7 @@
     { "binding": "KV", "id": "8fb8dd509b4c4b578969879d4e557242" }
   ],
   "vars": {
-    "ADMIN_EMAIL": "abomoosa5327@gmail.com",
+    "ADMIN_EMAIL": "admin@example.com",
     "APP_NAME": "ختمتي الشهرية",
     "PUBLIC_ORIGIN": "https://khatma.islamic1.workers.dev"
   },
