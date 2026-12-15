@@ -1,0 +1,16 @@
+{
+  "name": "khatma",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ختمتي الشهرية — موقع وبوت تليجرام على Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler versions upload",
+    "db:schema": "wrangler d1 execute khatma-shahriya --remote --file=./schema.sql"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "wrangler": "^4.173.1"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "khatma",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "khatma-shahriya", "database_id": "4f4db895-7d69-4d0a-8861-3cf4c0d7a5b6" }
+  ],
+  "kv_namespaces": [
+    { "binding": "KV", "id": "8fb8dd509b4c4b578969879d4e557242" }
+  ],
+  "vars": {
+    "ADMIN_EMAIL": "abomoosa5327@gmail.com",
+    "APP_NAME": "ختمتي الشهرية",
+    "PUBLIC_ORIGIN": "https://khatma.islamic1.workers.dev"
+  },
+  "triggers": { "crons": ["*/15 * * * *"] }
+}
