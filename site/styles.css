@@ -1,4 +1,9 @@
-@import url('/fonts.css?v=27');
+
+/* إصلاح الوميض: أول شاشة تظهر مرة واحدة بعد جهوزية الخطوط والصور */
+html{scrollbar-gutter:stable}
+html:not(.kh-ready) #view{visibility:hidden}
+html:not(.kh-ready) #view{animation:khReveal 0s 5s forwards}
+@keyframes khReveal{to{visibility:visible}}
 
 :root{
   --blue-900:#0b2f52; --blue-800:#0b3d6b; --blue-700:#0e5fa8; --blue-600:#1477c4;

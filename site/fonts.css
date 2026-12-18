@@ -4,9 +4,9 @@
 @font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:400;font-display:block;src:url('/fonts/notonaskh-400-arabic.woff2') format('woff2');}
 @font-face{font-family:'Lateef';font-style:normal;font-weight:400;font-display:block;src:url('/fonts/lateef-400-arabic.woff2') format('woff2');}
 @font-face{font-family:'Amiri Quran';font-style:normal;font-weight:400;font-display:block;src:url('/fonts/amiriquran-400-arabic.woff2') format('woff2');}
-@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/amiri-400-arabic.woff2') format('woff2');}
-@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/amiri-400-latin.woff2') format('woff2');}
-@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/amiri-700-arabic.woff2') format('woff2');}
-@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/amiri-700-latin.woff2') format('woff2');}
-@font-face{font-family:'Reem Kufi';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/reemkufi-600-arabic.woff2') format('woff2');}
-@font-face{font-family:'Reem Kufi';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/reemkufi-600-latin.woff2') format('woff2');}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:block;src:url('/fonts/amiri-400-arabic.woff2') format('woff2');}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:block;src:url('/fonts/amiri-400-latin.woff2') format('woff2');}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:block;src:url('/fonts/amiri-700-arabic.woff2') format('woff2');}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:block;src:url('/fonts/amiri-700-latin.woff2') format('woff2');}
+@font-face{font-family:'Reem Kufi';font-style:normal;font-weight:600;font-display:block;src:url('/fonts/reemkufi-600-arabic.woff2') format('woff2');}
+@font-face{font-family:'Reem Kufi';font-style:normal;font-weight:600;font-display:block;src:url('/fonts/reemkufi-600-latin.woff2') format('woff2');}

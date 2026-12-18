@@ -3881,6 +3881,35 @@ VIEWS['/admin'] = async (view) => {
 };
 
 /* ---------------------------------- boot ---------------------------------- */
+/* إصلاح الوميض: بوابة قبل أول عرض — نقيس ونحن مخفيون ثم نكشف مرة واحدة */
+function whenFirstScreenReady(firstRender) {
+  const html = document.documentElement;
+  if (html.classList.contains('kh-ready')) return;
+  const cap = (ms) => new Promise((r) => setTimeout(r, ms));
+  const fontsReady = () => {
+    if (!document.fonts) return Promise.resolve();
+    const tasks = [];
+    if (document.fonts.ready) tasks.push(document.fonts.ready.catch(() => {}));
+    if (document.fonts.load) {
+      tasks.push(document.fonts.load('400 16px Cairo', 'بسم الله الرحمن الرحيم').catch(() => {}));
+      tasks.push(document.fonts.load('700 20px Cairo', 'بسم الله الرحمن الرحيم').catch(() => {}));
+    }
+    return Promise.race([Promise.all(tasks), cap(1200)]);
+  };
+  const imgsReady = () => {
+    const imgs = [].slice.call(document.querySelectorAll('#view img, .topbar img'));
+    if (!imgs.length) return Promise.resolve();
+    const waits = imgs.map((im) => (im.complete && im.naturalWidth) ? Promise.resolve()
+      : new Promise((res) => { im.addEventListener('load', res, { once: true }); im.addEventListener('error', res, { once: true }); }));
+    return Promise.race([Promise.all(waits), cap(1200)]);
+  };
+  Promise.resolve(firstRender).catch(() => {})
+    .then(fontsReady)
+    .then(imgsReady)
+    .then(() => { html.classList.add('kh-ready'); })
+    .catch(() => { html.classList.add('kh-ready'); });
+}
+
 
 (async function boot() {
   if ('serviceWorker' in navigator) {
@@ -3917,7 +3946,7 @@ VIEWS['/admin'] = async (view) => {
       });
     }
   } catch { /* ignore */ }
-  route();
+  whenFirstScreenReady(route());
   if (S.me) setTimeout(() => maybeAskPush(), 2600);
 })();
 
