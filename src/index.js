@@ -47,9 +47,12 @@ function hijriOf(date) {
   const parts = HIJRI_FMT.formatToParts(date);
   let year = 0, month = 0, day = 0;
   for (const p of parts) {
-    if (p.type === "year") year = parseInt(p.value, 10);
-    else if (p.type === "month") month = parseInt(p.value, 10);
-    else if (p.type === "day") day = parseInt(p.value, 10);
+    if (p.type === "year")
+      year = parseInt(p.value, 10);
+    else if (p.type === "month")
+      month = parseInt(p.value, 10);
+    else if (p.type === "day")
+      day = parseInt(p.value, 10);
   }
   return { year, month, day };
 }
@@ -94,7 +97,8 @@ function gregOfHijri(year, month, day) {
   for (let i = 0; i < 90; i++) {
     const h = hijriOf(cur);
     const cmp = (h.year - year) * 1e4 + (h.month - month) * 100 + (h.day - day);
-    if (cmp === 0) return cur;
+    if (cmp === 0)
+      return cur;
     cur = addDays(cur, cmp > 0 ? -1 : 1);
   }
   throw new Error("hijri conversion failed");
@@ -165,9 +169,12 @@ function countWord(n, kind, fmt, acc) {
   const d = Math.abs(Math.round(Number(n) || 0));
   const f = FORMS[kind];
   const num = fmt ? fmt(d) : String(d);
-  if (d === 1) return f.one;
-  if (d === 2) return acc ? f.two.replace(/ان$/, "\u064A\u0646") : f.two;
-  if (d >= 3 && d <= 10) return `${num} ${f.few}`;
+  if (d === 1)
+    return f.one;
+  if (d === 2)
+    return acc ? f.two.replace(/ان$/, "\u064A\u0646") : f.two;
+  if (d >= 3 && d <= 10)
+    return `${num} ${f.few}`;
   return `${num} ${f.many}`;
 }
 __name(countWord, "countWord");
@@ -184,7 +191,8 @@ __name22(toHex, "toHex");
 __name222(toHex, "toHex");
 function fromHex(hex) {
   const out = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+  for (let i = 0; i < out.length; i++)
+    out[i] = parseInt(hex.substr(i * 2, 2), 16);
   return out;
 }
 __name(fromHex, "fromHex");
@@ -194,7 +202,8 @@ __name222(fromHex, "fromHex");
 function b64url(bytes) {
   let s = "";
   const b = new Uint8Array(bytes);
-  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  for (let i = 0; i < b.length; i++)
+    s += String.fromCharCode(b[i]);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 __name(b64url, "b64url");
@@ -206,7 +215,8 @@ function b64urlDecode(str) {
   const pad = s.length % 4 ? "=".repeat(4 - s.length % 4) : "";
   const bin = atob(s + pad);
   const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  for (let i = 0; i < bin.length; i++)
+    out[i] = bin.charCodeAt(i);
   return out;
 }
 __name(b64urlDecode, "b64urlDecode");
@@ -241,9 +251,11 @@ __name2(hashPassword, "hashPassword");
 __name22(hashPassword, "hashPassword");
 __name222(hashPassword, "hashPassword");
 function timingSafeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length)
+    return false;
   let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  for (let i = 0; i < a.length; i++)
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
 __name(timingSafeEqual, "timingSafeEqual");
@@ -259,7 +271,8 @@ __name2(hasToken, "hasToken");
 __name22(hasToken, "hasToken");
 __name222(hasToken, "hasToken");
 async function call(env, method, payload) {
-  if (!hasToken(env)) return { ok: false, description: "no_token" };
+  if (!hasToken(env))
+    return { ok: false, description: "no_token" };
   const res = await fetch(`${API}${env.TELEGRAM_BOT_TOKEN}/${method}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -280,8 +293,10 @@ __name222(call, "call");
 var GROUP_OK_CACHE = /* @__PURE__ */ new Map();
 async function isGroupChat(env, chatId) {
   const key = String(chatId || "");
-  if (!key) return false;
-  if (GROUP_OK_CACHE.has(key)) return GROUP_OK_CACHE.get(key);
+  if (!key)
+    return false;
+  if (GROUP_OK_CACHE.has(key))
+    return GROUP_OK_CACHE.get(key);
   const r = await getChat(env, chatId);
   const type = r && r.ok && r.result ? String(r.result.type || "") : "";
   const ok = type === "group" || type === "supergroup";
@@ -294,8 +309,10 @@ __name22(isGroupChat, "isGroupChat");
 __name222(isGroupChat, "isGroupChat");
 async function sendCardPhoto(env, chatId, photo, caption, filenameOrExtra, maybeExtra) {
   const blocked = { ok: false, description: "private_chat_blocked" };
-  if (!await isGroupChat(env, chatId)) return blocked;
-  if (typeof photo === "string") return sendPhoto(env, chatId, photo, caption, filenameOrExtra || {});
+  if (!await isGroupChat(env, chatId))
+    return blocked;
+  if (typeof photo === "string")
+    return sendPhoto(env, chatId, photo, caption, filenameOrExtra || {});
   return sendPhotoBytes(env, chatId, photo, caption, typeof filenameOrExtra === "string" ? filenameOrExtra : "card.png", maybeExtra || {});
 }
 __name(sendCardPhoto, "sendCardPhoto");
@@ -307,14 +324,16 @@ var getChat = /* @__PURE__ */ __name222((env, chatId) => call(env, "getChat", { 
 var sendMessage = /* @__PURE__ */ __name222((env, chatId, html, extra = {}) => call(env, "sendMessage", { chat_id: chatId, text: html, parse_mode: "HTML", disable_web_page_preview: true, ...extra }), "sendMessage");
 var sendPhoto = /* @__PURE__ */ __name222((env, chatId, photoUrl, caption, extra = {}) => call(env, "sendPhoto", { chat_id: chatId, photo: photoUrl, caption, parse_mode: "HTML", ...extra }), "sendPhoto");
 async function sendPhotoBytes(env, chatId, bytes, caption, filename = "card.png", extra = {}, mime = "image/png") {
-  if (!hasToken(env)) return { ok: false, description: "no_token" };
+  if (!hasToken(env))
+    return { ok: false, description: "no_token" };
   const fd = new FormData();
   fd.append("chat_id", String(chatId));
   if (caption) {
     fd.append("caption", caption);
     fd.append("parse_mode", "HTML");
   }
-  for (const [k, v] of Object.entries(extra || {})) fd.append(k, typeof v === "string" ? v : JSON.stringify(v));
+  for (const [k, v] of Object.entries(extra || {}))
+    fd.append(k, typeof v === "string" ? v : JSON.stringify(v));
   fd.append("photo", new Blob([bytes], { type: mime }), filename);
   const res = await fetch(`${API}${env.TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: "POST", body: fd });
   let data = {};
@@ -331,14 +350,16 @@ __name22(sendPhotoBytes, "sendPhotoBytes");
 __name222(sendPhotoBytes, "sendPhotoBytes");
 var answerCallback = /* @__PURE__ */ __name222((env, id, text) => call(env, "answerCallbackQuery", { callback_query_id: id, ...text ? { text } : {} }), "answerCallback");
 async function sendDocumentBytes(env, chatId, bytes, caption, filename = "page.webp", mime = "image/webp", extra = {}) {
-  if (!hasToken(env)) return { ok: false, description: "no_token" };
+  if (!hasToken(env))
+    return { ok: false, description: "no_token" };
   const fd = new FormData();
   fd.append("chat_id", String(chatId));
   if (caption) {
     fd.append("caption", caption);
     fd.append("parse_mode", "HTML");
   }
-  for (const [k, v] of Object.entries(extra || {})) fd.append(k, typeof v === "string" ? v : JSON.stringify(v));
+  for (const [k, v] of Object.entries(extra || {}))
+    fd.append(k, typeof v === "string" ? v : JSON.stringify(v));
   fd.append("document", new Blob([bytes], { type: mime }), filename);
   const res = await fetch(`${API}${env.TELEGRAM_BOT_TOKEN}/sendDocument`, { method: "POST", body: fd });
   let data = {};
@@ -451,7 +472,8 @@ var stateKey = /* @__PURE__ */ __name222((chatId) => `rd:state:${chatId}`, "stat
 var fidKey = /* @__PURE__ */ __name222((m, p) => `rd:fid:${m}:${p}`, "fidKey");
 async function getState(env, chatId) {
   const raw = await env.KV.get(stateKey(chatId));
-  if (!raw) return null;
+  if (!raw)
+    return null;
   try {
     return JSON.parse(raw);
   } catch {
@@ -506,7 +528,8 @@ function juzKeyboard() {
   const rows = [];
   for (let i = 0; i < 30; i += 5) {
     const row = [];
-    for (let j = i; j < i + 5 && j < 30; j++) row.push({ text: `${j + 1}`, callback_data: `jz:${j + 1}` });
+    for (let j = i; j < i + 5 && j < 30; j++)
+      row.push({ text: `${j + 1}`, callback_data: `jz:${j + 1}` });
     rows.push(row);
   }
   return { inline_keyboard: rows };
@@ -569,7 +592,8 @@ __name22(fetchPageBytesFromAssets, "fetchPageBytesFromAssets");
 __name222(fetchPageBytesFromAssets, "fetchPageBytesFromAssets");
 async function fetchPage(env, mushaf, page) {
   const cached = await env.KV.get(fidKey(mushaf, page));
-  if (cached) return { fileId: cached, bytes: null };
+  if (cached)
+    return { fileId: cached, bytes: null };
   let r;
   try {
     r = await fetchPageBytesFromAssets(env, mushaf, page);
@@ -602,7 +626,8 @@ async function sendPage(env, chatId, st, opts = {}) {
     ]
   };
   const got = await fetchPage(env, st.mushaf, st.page);
-  if (got.error) return { ok: false, error: got.error };
+  if (got.error)
+    return { ok: false, error: got.error };
   const fname = `page-${st.mushaf}-${st.page}.webp`;
   if (opts.big) {
     const bytes = got.bytes || await fetchPageBytes(env, st.mushaf, st.page);
@@ -620,7 +645,8 @@ async function sendPage(env, chatId, st, opts = {}) {
       return doc;
     }
     const fid = res && res.result && res.result.photo && res.result.photo[res.result.photo.length - 1] && res.result.photo[res.result.photo.length - 1].file_id;
-    if (fid) await env.KV.put(fidKey(st.mushaf, st.page), fid);
+    if (fid)
+      await env.KV.put(fidKey(st.mushaf, st.page), fid);
   }
   return res;
 }
@@ -631,7 +657,8 @@ __name222(sendPage, "sendPage");
 async function fetchPageBytes(env, mushaf, page) {
   try {
     const r = await fetchPageBytesFromAssets(env, mushaf, page);
-    if (!r || !r.ok) return new Uint8Array([]);
+    if (!r || !r.ok)
+      return new Uint8Array([]);
     return new Uint8Array(await r.arrayBuffer());
   } catch {
     return new Uint8Array([]);
@@ -694,7 +721,8 @@ __name22(move, "move");
 __name222(move, "move");
 async function zoom(env, chatId) {
   const st = await getState(env, chatId);
-  if (!st) return sendMushafPicker(env, chatId);
+  if (!st)
+    return sendMushafPicker(env, chatId);
   await sendPage(env, chatId, st, { big: true });
   return { ok: true };
 }
@@ -704,7 +732,8 @@ __name22(zoom, "zoom");
 __name222(zoom, "zoom");
 async function switchMushaf(env, chatId) {
   const st = await getState(env, chatId);
-  if (!st) return sendMushafPicker(env, chatId);
+  if (!st)
+    return sendMushafPicker(env, chatId);
   const r = pageRange(st.juz, st.mushaf);
   const idx = st.page - r.from;
   st.mushaf = st.mushaf === "mad" ? "short" : "mad";
@@ -726,7 +755,8 @@ __name(rwData, "rwData");
 __name2(rwData, "rwData");
 function rwParse(data) {
   const p = String(data || "").split(":");
-  if (p.length !== 6 || p[0] !== "rw") return null;
+  if (p.length !== 6 || p[0] !== "rw")
+    return null;
   const m = p[1] === "s" ? "s" : "m";
   const from = Math.max(1, Math.min(604, parseInt(p[2], 10) || 1));
   const to = Math.max(from, Math.min(604, parseInt(p[3], 10) || from));
@@ -745,10 +775,12 @@ function rwCaption(spec) {
   const total = spec.to - spec.from + 1;
   const idx = spec.page - spec.from + 1;
   let head = rwMushafName(mushaf);
-  if (spec.kind === "b") head = "\u0633\u0648\u0631\u0629 \u0627\u0644\u0628\u0642\u0631\u0629 \xB7 " + head;
+  if (spec.kind === "b")
+    head = "\u0633\u0648\u0631\u0629 \u0627\u0644\u0628\u0642\u0631\u0629 \xB7 " + head;
   else {
     const j = (mushaf === "short" ? SHORT_START : MAD_START).indexOf(spec.from) + 1;
-    if (j > 0) head = "\u0627\u0644\u062C\u0632\u0621 " + ORD[j - 1] + " \xB7 " + head;
+    if (j > 0)
+      head = "\u0627\u0644\u062C\u0632\u0621 " + ORD[j - 1] + " \xB7 " + head;
   }
   return head + "\n\u0635\u0641\u062D\u0629 " + arNum(idx) + " \u0645\u0646 " + arNum(total);
 }
@@ -785,10 +817,12 @@ async function rwShow(env, chatId, spec, editMessageId) {
       res = null;
     }
   }
-  if (!(res && res.ok)) res = await sendPhoto(env, chatId, cached || url, caption, { reply_markup: kb });
+  if (!(res && res.ok))
+    res = await sendPhoto(env, chatId, cached || url, caption, { reply_markup: kb });
   if (!(res && res.ok)) {
     const bytes = await fetchPageBytes(env, mushaf, spec.page);
-    if (bytes && bytes.length) res = await sendPhotoBytes(env, chatId, bytes, caption, `page-${mushaf}-${spec.page}.webp`, { reply_markup: kb }, "image/webp");
+    if (bytes && bytes.length)
+      res = await sendPhotoBytes(env, chatId, bytes, caption, `page-${mushaf}-${spec.page}.webp`, { reply_markup: kb }, "image/webp");
   }
   if (res && res.ok) {
     const photos = res.result && res.result.photo;
@@ -845,7 +879,8 @@ async function handleCallback(env, cb) {
     if (data === "rw:close") {
       const chat = cb.message && cb.message.chat;
       const mid = cb.message && cb.message.message_id;
-      if (!mid) return { ok: true };
+      if (!mid)
+        return { ok: true };
       if (chat && (chat.type === "group" || chat.type === "supergroup")) {
         await call(env, "editMessageReplyMarkup", { chat_id: chatId, message_id: mid, reply_markup: { inline_keyboard: [] } });
       } else {
@@ -853,11 +888,14 @@ async function handleCallback(env, cb) {
       }
       return { ok: true };
     }
-    if (data === "rw:edge:first") return { ok: true, toast: "\u0623\u0646\u062A \u0641\u064A \u0623\u0648\u0644 \u0635\u0641\u062D\u0629" };
-    if (data === "rw:edge:last") return { ok: true, toast: "\u0623\u0646\u062A \u0641\u064A \u0622\u062E\u0631 \u0635\u0641\u062D\u0629" };
+    if (data === "rw:edge:first")
+      return { ok: true, toast: "\u0623\u0646\u062A \u0641\u064A \u0623\u0648\u0644 \u0635\u0641\u062D\u0629" };
+    if (data === "rw:edge:last")
+      return { ok: true, toast: "\u0623\u0646\u062A \u0641\u064A \u0622\u062E\u0631 \u0635\u0641\u062D\u0629" };
     if (data.startsWith("rw:")) {
       const spec = rwParse(data);
-      if (!spec) return { ok: true };
+      if (!spec)
+        return { ok: true };
       await rwShow(env, chatId, spec, cb.message && cb.message.message_id);
       return { ok: true };
     }
@@ -884,7 +922,8 @@ async function handleCallback(env, cb) {
     if (data === "pg:home") {
       const st0 = await getState(env, chatId);
       await sendMessage(env, chatId, welcomeText("\u0628\u0643"), { reply_markup: mushafKeyboard() });
-      if (st0 && st0.juz) await sendMessage(env, chatId, `\u0645\u0648\u0636\u0639\u0643 \u0645\u062D\u0641\u0648\u0638: \u0627\u0644\u062C\u0632\u0621 ${ORD[st0.juz - 1]} \u2014 \u0635\u0641\u062D\u0629 ${st0.page}.`);
+      if (st0 && st0.juz)
+        await sendMessage(env, chatId, `\u0645\u0648\u0636\u0639\u0643 \u0645\u062D\u0641\u0648\u0638: \u0627\u0644\u062C\u0632\u0621 ${ORD[st0.juz - 1]} \u2014 \u0635\u0641\u062D\u0629 ${st0.page}.`);
       return { ok: true };
     }
     if (data === "pg:back") {
@@ -939,7 +978,8 @@ async function handleCallback(env, cb) {
       await sendMessage(env, chatId, infoText(n, ctx), { reply_markup: infoMenuWithBack() });
       return { ok: true };
     }
-    if (data === "st:noop") return { ok: true };
+    if (data === "st:noop")
+      return { ok: true };
     if (data.startsWith("st:rem:")) {
       const v = data.slice(7);
       const off = v === "off";
@@ -965,7 +1005,8 @@ var quran_pages_default = { generated_from: "api.alquran.cloud quran-uthmani + m
 var ajr_default = { total: 325386, multiplier: 10, ayahs: 6236, surahs: 114, basis: "\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0623\u062C\u0632\u0627\u0621 \u0627\u0644\u062B\u0644\u0627\u062B\u064A\u0646 (\u0663\u0662\u0665\u066C\u0663\u0668\u0666 \u062D\u0631\u0641\u064B\u0627) \u0628\u0639\u062F \u0627\u0633\u062A\u0628\u0639\u0627\u062F \u0627\u0644\u0628\u0633\u0645\u0644\u0629 \u063A\u064A\u0631 \u0627\u0644\u0645\u0631\u0642\u0651\u0645\u0629\u060C \u0648\u062A\u062C\u0631\u064A\u062F \u0627\u0644\u062A\u0634\u0643\u064A\u0644 \u0648\u0639\u0644\u0627\u0645\u0627\u062A \u0627\u0644\u0648\u0642\u0641", crossCheck: { total: 327793, note: "\u0639\u062F\u0651 \u0645\u0628\u0627\u0634\u0631 \u0645\u0646 \u0646\u0635 \u0639\u062B\u0645\u0627\u0646\u064A \u0643\u0627\u0645\u0644 \u0645\u0639 \u0627\u062D\u062A\u0633\u0627\u0628 \u0627\u0644\u0628\u0633\u0645\u0644\u0629 \u0641\u064A \u0623\u0648\u0644 \u0627\u0644\u0633\u0648\u0631" }, juz: [{ juz: 1, letters: 10671 }, { juz: 2, letters: 11031 }, { juz: 3, letters: 10858 }, { juz: 4, letters: 10718 }, { juz: 5, letters: 11026 }, { juz: 6, letters: 10771 }, { juz: 7, letters: 11485 }, { juz: 8, letters: 10797 }, { juz: 9, letters: 10746 }, { juz: 10, letters: 10465 }, { juz: 11, letters: 10986 }, { juz: 12, letters: 10869 }, { juz: 13, letters: 10724 }, { juz: 14, letters: 10518 }, { juz: 15, letters: 11199 }, { juz: 16, letters: 11010 }, { juz: 17, letters: 10199 }, { juz: 18, letters: 11194 }, { juz: 19, letters: 11039 }, { juz: 20, letters: 10554 }, { juz: 21, letters: 10801 }, { juz: 22, letters: 11013 }, { juz: 23, letters: 11041 }, { juz: 24, letters: 10498 }, { juz: 25, letters: 11035 }, { juz: 26, letters: 11125 }, { juz: 27, letters: 10910 }, { juz: 28, letters: 11277 }, { juz: 29, letters: 11127 }, { juz: 30, letters: 9699 }], pages: [139, 179, 559, 562, 498, 589, 600, 545, 538, 554, 572, 516, 537, 508, 508, 512, 514, 542, 608, 550, 541, 554, 547, 561, 569, 545, 591, 500, 538, 672, 468, 511, 604, 525, 562, 623, 631, 570, 491, 491, 478, 576, 525, 548, 524, 465, 552, 548, 553, 551, 513, 533, 561, 592, 547, 531, 541, 565, 572, 529, 532, 563, 582, 527, 551, 556, 516, 564, 435, 581, 548, 584, 587, 501, 558, 492, 642, 554, 423, 517, 437, 493, 486, 503, 576, 594, 619, 505, 546, 648, 556, 599, 472, 644, 543, 521, 496, 512, 544, 598, 571, 584, 631, 555, 561, 562, 623, 543, 502, 448, 583, 550, 521, 522, 524, 604, 695, 669, 575, 519, 458, 550, 631, 551, 598, 527, 591, 517, 498, 622, 593, 551, 546, 512, 560, 504, 508, 516, 577, 550, 525, 545, 551, 543, 428, 496, 517, 519, 540, 598, 489, 618, 589, 610, 580, 613, 546, 533, 513, 500, 469, 592, 523, 522, 546, 541, 522, 524, 571, 516, 475, 568, 553, 589, 559, 534, 493, 540, 537, 544, 497, 556, 549, 572, 569, 618, 562, 529, 597, 531, 496, 519, 520, 553, 499, 560, 516, 536, 567, 616, 508, 505, 539, 509, 478, 519, 440, 511, 524, 491, 574, 556, 572, 555, 533, 477, 573, 560, 527, 543, 492, 519, 554, 558, 572, 550, 529, 604, 530, 568, 525, 528, 536, 542, 493, 538, 537, 507, 584, 528, 567, 568, 541, 513, 520, 510, 549, 529, 500, 528, 631, 627, 581, 566, 434, 511, 506, 528, 540, 531, 511, 485, 538, 509, 527, 565, 461, 482, 522, 565, 543, 572, 577, 595, 514, 515, 517, 522, 463, 514, 532, 492, 600, 553, 582, 631, 556, 546, 545, 544, 546, 566, 549, 543, 539, 539, 587, 581, 575, 558, 567, 570, 611, 635, 420, 513, 547, 567, 605, 555, 527, 479, 524, 576, 553, 602, 555, 524, 549, 516, 582, 473, 563, 533, 486, 532, 516, 517, 464, 439, 445, 485, 571, 528, 500, 575, 529, 541, 477, 530, 495, 498, 582, 596, 581, 565, 528, 515, 517, 624, 599, 603, 562, 606, 592, 605, 581, 487, 512, 524, 517, 559, 524, 540, 539, 481, 553, 551, 594, 540, 577, 564, 543, 576, 545, 512, 588, 559, 567, 622, 505, 510, 548, 573, 488, 500, 578, 515, 521, 502, 535, 549, 572, 544, 561, 492, 558, 528, 501, 490, 489, 512, 575, 486, 550, 508, 521, 573, 581, 544, 497, 545, 564, 526, 509, 548, 487, 526, 592, 604, 553, 517, 595, 543, 542, 570, 602, 488, 568, 550, 532, 576, 581, 514, 603, 542, 540, 533, 605, 471, 541, 538, 556, 518, 489, 559, 571, 545, 569, 512, 530, 535, 560, 595, 589, 565, 586, 491, 573, 601, 559, 491, 524, 537, 507, 533, 494, 524, 527, 532, 491, 517, 486, 479, 518, 538, 519, 593, 594, 525, 569, 541, 529, 557, 529, 597, 623, 545, 470, 546, 584, 546, 534, 533, 567, 478, 575, 442, 608, 567, 664, 518, 590, 591, 571, 530, 621, 625, 514, 566, 502, 561, 566, 546, 524, 610, 582, 494, 583, 470, 561, 596, 481, 554, 536, 544, 577, 478, 582, 579, 426, 575, 558, 470, 550, 558, 487, 611, 614, 566, 568, 526, 634, 621, 512, 581, 544, 498, 631, 658, 509, 681, 520, 533, 502, 593, 479, 548, 632, 542, 533, 549, 579, 477, 640, 533, 594, 514, 570, 553, 582, 532, 561, 528, 557, 611, 527, 524, 651, 488, 557, 472, 483, 522, 527, 419, 450, 546, 465, 449, 482, 436, 445, 440, 458, 388, 447, 435, 377, 327, 333, 268, 292, 238] };
 var AJR = { pages: [], multiplier: 10 };
 function setAjrData(d) {
-  if (d) AJR = d;
+  if (d)
+    AJR = d;
 }
 __name(setAjrData, "setAjrData");
 __name2(setAjrData, "setAjrData");
@@ -1011,7 +1052,9 @@ var enNum = /* @__PURE__ */ __name222((v) => {
 }, "enNum");
 function juzOfPage(p) {
   let j = 1;
-  for (let i = 0; i < JUZ_STARTS2.length; i++) if (p >= JUZ_STARTS2[i]) j = i + 1;
+  for (let i = 0; i < JUZ_STARTS2.length; i++)
+    if (p >= JUZ_STARTS2[i])
+      j = i + 1;
   return j;
 }
 __name(juzOfPage, "juzOfPage");
@@ -1020,7 +1063,8 @@ __name22(juzOfPage, "juzOfPage");
 __name222(juzOfPage, "juzOfPage");
 function juzPhrase(day) {
   const j1 = juzOfPage(day.page_from), j2 = juzOfPage(day.page_to);
-  if (j1 === j2) return "\u0627\u0644\u062C\u0632\u0621 " + JUZ_ORD[j1 - 1];
+  if (j1 === j2)
+    return "\u0627\u0644\u062C\u0632\u0621 " + JUZ_ORD[j1 - 1];
   return "\u0627\u0644\u062C\u0632\u0623\u064A\u0646 " + JUZ_ORD[j1 - 1] + " \u0648" + JUZ_ORD[j2 - 1];
 }
 __name(juzPhrase, "juzPhrase");
@@ -1030,7 +1074,8 @@ __name222(juzPhrase, "juzPhrase");
 function dayLetters(from, to) {
   const pages = AJR.pages || [];
   let n = 0;
-  for (let p = Math.max(1, from || 1); p <= Math.min(604, to || 0); p++) n += pages[p - 1] || 0;
+  for (let p = Math.max(1, from || 1); p <= Math.min(604, to || 0); p++)
+    n += pages[p - 1] || 0;
   return n;
 }
 __name(dayLetters, "dayLetters");
@@ -1055,18 +1100,21 @@ __name222(formatNumbers, "formatNumbers");
 function buildNumbers(ranges, khatma, day) {
   const set = /* @__PURE__ */ new Set();
   for (const r of ranges || []) {
-    for (let p = Math.max(1, r[0] || 0); p <= Math.min(604, r[1] || 0); p++) set.add(p);
+    for (let p = Math.max(1, r[0] || 0); p <= Math.min(604, r[1] || 0); p++)
+      set.add(p);
   }
   const pagesDone = set.size;
   let juzDone = 0;
   for (let j = 1; j <= 30; j++) {
     const from = JUZ_STARTS2[j - 1], to = j < 30 ? JUZ_STARTS2[j] - 1 : 604;
     let full = true;
-    for (let p = from; p <= to; p++) if (!set.has(p)) {
-      full = false;
-      break;
-    }
-    if (full) juzDone++;
+    for (let p = from; p <= to; p++)
+      if (!set.has(p)) {
+        full = false;
+        break;
+      }
+    if (full)
+      juzDone++;
   }
   const n = {
     ranges,
@@ -1204,7 +1252,8 @@ __name2(vapidJwt, "vapidJwt");
 __name22(vapidJwt, "vapidJwt");
 __name222(vapidJwt, "vapidJwt");
 async function sendPush(env, sub, payload) {
-  if (!env.VAPID_PRIVATE_JWK || !env.VAPID_PUBLIC_KEY) return { ok: false, status: 0, error: "vapid_missing" };
+  if (!env.VAPID_PRIVATE_JWK || !env.VAPID_PUBLIC_KEY)
+    return { ok: false, status: 0, error: "vapid_missing" };
   try {
     return await sendPushInner(env, sub, payload);
   } catch (e) {
@@ -1260,7 +1309,8 @@ var nowIso = /* @__PURE__ */ __name222(() => (/* @__PURE__ */ new Date()).toISOS
 var uid = /* @__PURE__ */ __name222(() => randomHex(13), "uid");
 var TZ_DEFAULT = "Africa/Cairo";
 function validTz(tz) {
-  if (!tz || typeof tz !== "string" || tz.length > 64) return null;
+  if (!tz || typeof tz !== "string" || tz.length > 64)
+    return null;
   try {
     new Intl.DateTimeFormat("en", { timeZone: tz });
     return tz;
@@ -1344,7 +1394,8 @@ __name22(body, "body");
 __name222(body, "body");
 async function setting(env, key, fallback = null) {
   const row = await env.DB.prepare("SELECT value FROM settings WHERE key=?").bind(key).first();
-  if (!row) return fallback;
+  if (!row)
+    return fallback;
   try {
     return JSON.parse(row.value);
   } catch {
@@ -1397,8 +1448,10 @@ async function killSessions(env, opts) {
     for (const r of list) {
       await env.DB.prepare("INSERT INTO session_audit (session_id,user_id,reason,source,actor,at) VALUES (?,?,?,?,?,?)").bind(r.id, r.user_id, o.reason || "unknown", o.source || "", o.actor || "system", nowIso()).run();
     }
-    if (o.sessionId) await env.DB.prepare("DELETE FROM sessions WHERE id=?").bind(o.sessionId).run();
-    else await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(o.userId).run();
+    if (o.sessionId)
+      await env.DB.prepare("DELETE FROM sessions WHERE id=?").bind(o.sessionId).run();
+    else
+      await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(o.userId).run();
     return list.length;
   } catch (e) {
     return -1;
@@ -1410,14 +1463,17 @@ __name22(killSessions, "killSessions");
 __name222(killSessions, "killSessions");
 async function currentUser(req, env) {
   const token = cookie(req, "khatma_s");
-  if (!token || token.length < 40) return null;
+  if (!token || token.length < 40)
+    return null;
   const id = await sha256hex(token);
   const row = await env.DB.prepare(
     `SELECT u.id,u.name,u.email,u.phone,u.avatar_url,u.telegram_username,u.telegram_chat_id,u.gender,u.role,u.status,u.created_at,u.tz,s.expires_at
      FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=?`
   ).bind(id).first();
-  if (!row) return null;
-  if (row.status === "disabled") return null;
+  if (!row)
+    return null;
+  if (row.status === "disabled")
+    return null;
   if (row.expires_at < nowIso()) {
     await killSessions(env, { sessionId: id, reason: "expired", source: "currentUser", actor: "system" });
     return null;
@@ -1474,11 +1530,16 @@ async function enterAccount(req, env) {
   const gender = gRaw === "male" || gRaw === "female" ? gRaw : "";
   const tzIn = validTz(b.tz);
   const ip = req.headers.get("CF-Connecting-IP") || "";
-  if (name.trim().length < 2) return bad("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0623\u0648 \u0643\u0646\u064A\u062A\u0643", 400);
-  if (!gender) return bad("\u0627\u062E\u062A\u0631 \u0630\u0643\u0631 \u0623\u0648 \u0623\u0646\u062B\u0649", 400);
-  if (!/^[a-z0-9_]{4,32}$/.test(tgKey)) return bad("\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0639\u0644\u0649 \u062A\u0644\u064A\u062C\u0631\u0627\u0645 \u0628\u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A: \u062D\u0631\u0648\u0641 \u0648\u0623\u0631\u0642\u0627\u0645 \u0648\u0634\u0631\u0637\u0629 \u0633\u0641\u0644\u064A\u0629", 400);
-  if (password.length < 8) return bad("\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 8 \u0623\u062D\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644", 400);
-  if (await rateLimit(env, tgKey, ip)) return bad("\u0645\u062D\u0627\u0648\u0644\u0627\u062A \u0643\u062B\u064A\u0631\u0629\u060C \u062C\u0631\u0628 \u0628\u0639\u062F \u0631\u0628\u0639 \u0633\u0627\u0639\u0629", 429);
+  if (name.trim().length < 2)
+    return bad("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0623\u0648 \u0643\u0646\u064A\u062A\u0643", 400);
+  if (!gender)
+    return bad("\u0627\u062E\u062A\u0631 \u0630\u0643\u0631 \u0623\u0648 \u0623\u0646\u062B\u0649", 400);
+  if (!/^[a-z0-9_]{4,32}$/.test(tgKey))
+    return bad("\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0639\u0644\u0649 \u062A\u0644\u064A\u062C\u0631\u0627\u0645 \u0628\u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A: \u062D\u0631\u0648\u0641 \u0648\u0623\u0631\u0642\u0627\u0645 \u0648\u0634\u0631\u0637\u0629 \u0633\u0641\u0644\u064A\u0629", 400);
+  if (password.length < 8)
+    return bad("\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 8 \u0623\u062D\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644", 400);
+  if (await rateLimit(env, tgKey, ip))
+    return bad("\u0645\u062D\u0627\u0648\u0644\u0627\u062A \u0643\u062B\u064A\u0631\u0629\u060C \u062C\u0631\u0628 \u0628\u0639\u062F \u0631\u0628\u0639 \u0633\u0627\u0639\u0629", 429);
   const it = parseInt(env.PBKDF2_ITERATIONS || "12000", 10);
   const pepper = env.PASSWORD_PEPPER || "";
   const u = await env.DB.prepare("SELECT * FROM users WHERE tg_key=?").bind(tgKey).first();
@@ -1489,7 +1550,8 @@ async function enterAccount(req, env) {
     await env.DB.prepare("INSERT INTO users (id,name,telegram_username,tg_key,gender,password_hash,password_salt,role,created_at,status,tz) VALUES (?,?,?,?,?,?,?,'user',?,'active',?)").bind(id, name, tg, tgKey, gender, hash2, salt, nowIso(), tzIn || TZ_DEFAULT).run();
     try {
       const act = await activeKhatma(env, id);
-      if (!act) await createKhatmaForUser(env, id, "current", tzIn || TZ_DEFAULT);
+      if (!act)
+        await createKhatmaForUser(env, id, "current", tzIn || TZ_DEFAULT);
     } catch (e) {
       console.error("enter khatma failed", e.message);
     }
@@ -1524,13 +1586,16 @@ function computeStats(khatma, days, todayStr) {
   let done = 0, pagesDone = 0, missed = 0, skipped = 0;
   const enriched = days.map((d) => {
     let status = d.status;
-    if (status === "pending" && d.greg_date < todayStr) status = "missed";
+    if (status === "pending" && d.greg_date < todayStr)
+      status = "missed";
     if (status === "done") {
       done++;
       pagesDone += d.page_to - d.page_from + 1;
     }
-    if (status === "missed") missed++;
-    if (status === "skipped") skipped++;
+    if (status === "missed")
+      missed++;
+    if (status === "skipped")
+      skipped++;
     return {
       id: d.id,
       day_number: d.day_number,
@@ -1606,7 +1671,9 @@ async function khatmaPayload(env, khatma, tz) {
     const t = stats.today;
     if (t && t.id) {
       const { results: prs } = await env.DB.prepare("SELECT mushaf,page FROM reading_positions WHERE user_id=? AND day_id=?").bind(khatma.user_id, t.id).all();
-      for (const r of prs || []) if (r.mushaf === "short" || r.mushaf === "madinah") positions[r.mushaf] = Number(r.page);
+      for (const r of prs || [])
+        if (r.mushaf === "short" || r.mushaf === "madinah")
+          positions[r.mushaf] = Number(r.page);
     }
   } catch (e) {
   }
@@ -1635,7 +1702,8 @@ async function getKhatma(req, env, user, url) {
       return { ...n, start: ymd(n.start), end: ymd(n.end) };
     })() };
   })();
-  if (!khatma) return json({ ok: true, khatma: null, suggestion, encouragements: enc3 });
+  if (!khatma)
+    return json({ ok: true, khatma: null, suggestion, encouragements: enc3 });
   const payload = await khatmaPayload(env, khatma, tz);
   return json({ ok: true, ...payload, suggestion, encouragements: enc3 });
 }
@@ -1700,7 +1768,8 @@ async function createKhatma(req, env, user) {
   if (existing) {
     const cur = currentHijriMonth(/* @__PURE__ */ new Date(), tz);
     const stale = existing.hijri_year !== cur.year || existing.hijri_month !== cur.month;
-    if (!stale) return bad("\u0644\u062F\u064A\u0643 \u062E\u062A\u0645\u0629 \u062C\u0627\u0631\u064A\u0629 \u0628\u0627\u0644\u0641\u0639\u0644\u060C \u0623\u0643\u0645\u0644\u0647\u0627 \u0623\u0648 \u0623\u0644\u063A\u0647\u0627 \u0623\u0648\u0644\u064B\u0627", 409);
+    if (!stale)
+      return bad("\u0644\u062F\u064A\u0643 \u062E\u062A\u0645\u0629 \u062C\u0627\u0631\u064A\u0629 \u0628\u0627\u0644\u0641\u0639\u0644\u060C \u0623\u0643\u0645\u0644\u0647\u0627 \u0623\u0648 \u0623\u0644\u063A\u0647\u0627 \u0623\u0648\u0644\u064B\u0627", 409);
     await env.DB.prepare("UPDATE khatmas SET status='expired' WHERE id=?").bind(existing.id).run();
   }
   const khatma = await createKhatmaForUser(env, user.id, target, tz);
@@ -1718,10 +1787,12 @@ async function ensureMonthlyKhatmas(env) {
   for (const u of users) {
     const tz = validTz(u.tz) || TZ_DEFAULT;
     const h = hijriOf(todayLocal(now, tz));
-    if (h.day > 2) continue;
+    if (h.day > 2)
+      continue;
     started++;
     const key = `rollover:${h.year}-${h.month}:${u.id}`;
-    if (await env.KV.get(key)) continue;
+    if (await env.KV.get(key))
+      continue;
     try {
       const act = await activeKhatma(env, u.id);
       if (act) {
@@ -1751,19 +1822,25 @@ async function identity(req, env, current = null) {
   const tgKey = tg.toLowerCase();
   const gRaw = String(b.gender || "").trim().toLowerCase();
   const gender = gRaw === "male" || gRaw === "female" ? gRaw : "";
-  if (gRaw && !gender) return bad("\u0627\u062E\u062A\u0631 \u0630\u0643\u0631 \u0623\u0648 \u0623\u0646\u062B\u0649", 400);
-  if (name.trim().length < 2) return bad("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0623\u0648 \u0643\u0646\u064A\u062A\u0643", 400);
-  if (!/^[a-z0-9_]{4,32}$/.test(tgKey)) return bad("\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0639\u0644\u0649 \u062A\u0644\u064A\u062C\u0631\u0627\u0645 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D", 400);
+  if (gRaw && !gender)
+    return bad("\u0627\u062E\u062A\u0631 \u0630\u0643\u0631 \u0623\u0648 \u0623\u0646\u062B\u0649", 400);
+  if (name.trim().length < 2)
+    return bad("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0623\u0648 \u0643\u0646\u064A\u062A\u0643", 400);
+  if (!/^[a-z0-9_]{4,32}$/.test(tgKey))
+    return bad("\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0639\u0644\u0649 \u062A\u0644\u064A\u062C\u0631\u0627\u0645 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D", 400);
   if (current) {
     const clash = await env.DB.prepare("SELECT id FROM users WHERE tg_key=? AND id!=?").bind(tgKey, current.id).first();
-    if (clash) return bad("\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0647\u0630\u0627 \u0645\u0633\u062C\u0651\u0644 \u0641\u064A \u062D\u0633\u0627\u0628 \u0622\u062E\u0631. \u0627\u062E\u062A\u0631 \u0627\u0633\u0645 \u0645\u0633\u062A\u062E\u062F\u0645 \u063A\u064A\u0631\u0647.", 409);
+    if (clash)
+      return bad("\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0647\u0630\u0627 \u0645\u0633\u062C\u0651\u0644 \u0641\u064A \u062D\u0633\u0627\u0628 \u0622\u062E\u0631. \u0627\u062E\u062A\u0631 \u0627\u0633\u0645 \u0645\u0633\u062A\u062E\u062F\u0645 \u063A\u064A\u0631\u0647.", 409);
     await env.DB.prepare("UPDATE users SET name=?, telegram_username=?, tg_key=?, gender=COALESCE(?, gender) WHERE id=?").bind(name, tg, tgKey, gender || null, current.id).run();
     const updated = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(current.id).first();
     return json({ ok: true, updated: true, user: publicUser(updated) });
   }
   let u = await env.DB.prepare("SELECT * FROM users WHERE tg_key=?").bind(tgKey).first();
-  if (!u) u = await env.DB.prepare("SELECT * FROM users WHERE lower(trim(telegram_username))=? ORDER BY created_at LIMIT 1").bind(tgKey).first();
-  if (u && u.status === "disabled") return bad("\u0647\u0630\u0627 \u0627\u0644\u062D\u0633\u0627\u0628 \u0645\u0648\u0642\u0648\u0641. \u0631\u0627\u062C\u0639 \u0627\u0644\u0625\u062F\u0627\u0631\u0629.", 403);
+  if (!u)
+    u = await env.DB.prepare("SELECT * FROM users WHERE lower(trim(telegram_username))=? ORDER BY created_at LIMIT 1").bind(tgKey).first();
+  if (u && u.status === "disabled")
+    return bad("\u0647\u0630\u0627 \u0627\u0644\u062D\u0633\u0627\u0628 \u0645\u0648\u0642\u0648\u0641. \u0631\u0627\u062C\u0639 \u0627\u0644\u0625\u062F\u0627\u0631\u0629.", 403);
   if (u) {
     await env.DB.prepare("UPDATE users SET name=?, telegram_username=?, tg_key=?, gender=COALESCE(?, gender) WHERE id=?").bind(name, tg, tgKey, gender || null, u.id).run();
   } else {
@@ -1773,7 +1850,8 @@ async function identity(req, env, current = null) {
   }
   try {
     const act = await activeKhatma(env, u.id);
-    if (!act) await createKhatmaForUser(env, u.id, "current");
+    if (!act)
+      await createKhatmaForUser(env, u.id, "current");
   } catch (e) {
     console.error("identity khatma failed", e.message);
   }
@@ -1816,10 +1894,12 @@ __name2(sendBotSettings, "sendBotSettings");
 __name22(sendBotSettings, "sendBotSettings");
 __name222(sendBotSettings, "sendBotSettings");
 async function setGender(req, env, user) {
-  if (!user) return bad("\u063A\u064A\u0631 \u0645\u0635\u0631\u062D", 401);
+  if (!user)
+    return bad("\u063A\u064A\u0631 \u0645\u0635\u0631\u062D", 401);
   const b = await body(req) || {};
   const g = String(b.gender || "").trim().toLowerCase();
-  if (g !== "male" && g !== "female") return bad("\u0627\u062E\u062A\u0631 \u0630\u0643\u0631 \u0623\u0648 \u0623\u0646\u062B\u0649", 400);
+  if (g !== "male" && g !== "female")
+    return bad("\u0627\u062E\u062A\u0631 \u0630\u0643\u0631 \u0623\u0648 \u0623\u0646\u062B\u0649", 400);
   await env.DB.prepare("UPDATE users SET gender=? WHERE id=?").bind(g, user.id).run();
   const u = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(user.id).first();
   return json({ ok: true, user: publicUser(u) });
@@ -1831,10 +1911,13 @@ __name222(setGender, "setGender");
 async function completeDay(req, env, user, dayId, url) {
   const tz = await userTz(env, user, url.searchParams.get("tz"));
   const day = await env.DB.prepare("SELECT * FROM khatma_days WHERE id=?").bind(dayId).first();
-  if (!day) return bad("\u0627\u0644\u064A\u0648\u0645 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F", 404);
+  if (!day)
+    return bad("\u0627\u0644\u064A\u0648\u0645 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F", 404);
   const khatma = await env.DB.prepare("SELECT * FROM khatmas WHERE id=? AND user_id=?").bind(day.khatma_id, user.id).first();
-  if (!khatma) return bad("\u063A\u064A\u0631 \u0645\u0635\u0631\u062D", 403);
-  if (dayNotStarted(day, url, tz)) return bad("\u0647\u0630\u0627 \u0627\u0644\u064A\u0648\u0645 \u0644\u0645 \u064A\u0628\u062F\u0623 \u0628\u0639\u062F", 400);
+  if (!khatma)
+    return bad("\u063A\u064A\u0631 \u0645\u0635\u0631\u062D", 403);
+  if (dayNotStarted(day, url, tz))
+    return bad("\u0647\u0630\u0627 \u0627\u0644\u064A\u0648\u0645 \u0644\u0645 \u064A\u0628\u062F\u0623 \u0628\u0639\u062F", 400);
   const ts = nowIso();
   const pages = day.page_to - day.page_from + 1;
   const prevAch = await env.DB.prepare("SELECT * FROM achievements WHERE khatma_id=? AND day_id=?").bind(khatma.id, day.id).first();
@@ -1846,7 +1929,8 @@ async function completeDay(req, env, user, dayId, url) {
   await env.DB.prepare("UPDATE khatma_days SET status='done', completed_at=? WHERE id=?").bind(ts, day.id).run();
   let ach = prevAch;
   if (prevAch) {
-    if (prevAch.revoked) await env.DB.prepare("UPDATE achievements SET revoked=0 WHERE id=?").bind(prevAch.id).run();
+    if (prevAch.revoked)
+      await env.DB.prepare("UPDATE achievements SET revoked=0 WHERE id=?").bind(prevAch.id).run();
     ach = { ...prevAch, revoked: 0 };
   } else {
     const achId = uid();
@@ -1870,8 +1954,10 @@ async function completeDay(req, env, user, dayId, url) {
     if (pagesRead >= TOTAL_PAGES) {
       const prevFin = await env.DB.prepare("SELECT * FROM achievements WHERE khatma_id=? AND kind='khatma' ORDER BY created_at LIMIT 1").bind(khatma.id).first();
       if (prevFin) {
-        if (prevFin.revoked) await env.DB.prepare("UPDATE achievements SET revoked=0 WHERE id=?").bind(prevFin.id).run();
-        if (Number(prevFin.pages) !== pagesRead) await env.DB.prepare("UPDATE achievements SET pages=? WHERE id=?").bind(pagesRead, prevFin.id).run();
+        if (prevFin.revoked)
+          await env.DB.prepare("UPDATE achievements SET revoked=0 WHERE id=?").bind(prevFin.id).run();
+        if (Number(prevFin.pages) !== pagesRead)
+          await env.DB.prepare("UPDATE achievements SET pages=? WHERE id=?").bind(pagesRead, prevFin.id).run();
         finished = { ...prevFin, revoked: 0, pages: pagesRead };
       } else {
         const finId = uid();
@@ -1908,9 +1994,11 @@ __name222(completeDay, "completeDay");
 async function undoDay(req, env, user, dayId, url) {
   const tz = await userTz(env, user, url.searchParams.get("tz"));
   const day = await env.DB.prepare("SELECT * FROM khatma_days WHERE id=?").bind(dayId).first();
-  if (!day) return bad("\u0627\u0644\u064A\u0648\u0645 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F", 404);
+  if (!day)
+    return bad("\u0627\u0644\u064A\u0648\u0645 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F", 404);
   const khatma = await env.DB.prepare("SELECT * FROM khatmas WHERE id=? AND user_id=?").bind(day.khatma_id, user.id).first();
-  if (!khatma) return bad("\u063A\u064A\u0631 \u0645\u0635\u0631\u062D", 403);
+  if (!khatma)
+    return bad("\u063A\u064A\u0631 \u0645\u0635\u0631\u062D", 403);
   await env.DB.prepare("UPDATE khatma_days SET status='pending', completed_at=NULL WHERE id=?").bind(day.id).run();
   await env.DB.prepare("UPDATE achievements SET revoked=1 WHERE khatma_id=? AND day_id=?").bind(khatma.id, day.id).run();
   if (khatma.status === "completed") {
@@ -1928,10 +2016,13 @@ __name222(undoDay, "undoDay");
 async function setDayStatus(req, env, user, dayId, url, status) {
   const tz = await userTz(env, user, url.searchParams.get("tz"));
   const day = await env.DB.prepare("SELECT * FROM khatma_days WHERE id=?").bind(dayId).first();
-  if (!day) return bad("\u0627\u0644\u064A\u0648\u0645 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F", 404);
+  if (!day)
+    return bad("\u0627\u0644\u064A\u0648\u0645 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F", 404);
   const khatma = await env.DB.prepare("SELECT * FROM khatmas WHERE id=? AND user_id=?").bind(day.khatma_id, user.id).first();
-  if (!khatma) return bad("\u063A\u064A\u0631 \u0645\u0635\u0631\u062D", 403);
-  if (status !== "pending" && dayNotStarted(day, url, tz)) return bad("\u0647\u0630\u0627 \u0627\u0644\u064A\u0648\u0645 \u0644\u0645 \u064A\u0628\u062F\u0623 \u0628\u0639\u062F", 400);
+  if (!khatma)
+    return bad("\u063A\u064A\u0631 \u0645\u0635\u0631\u062D", 403);
+  if (status !== "pending" && dayNotStarted(day, url, tz))
+    return bad("\u0647\u0630\u0627 \u0627\u0644\u064A\u0648\u0645 \u0644\u0645 \u064A\u0628\u062F\u0623 \u0628\u0639\u062F", 400);
   if (day.status === "done" && status !== "done") {
     await env.DB.prepare("UPDATE achievements SET revoked=1 WHERE khatma_id=? AND day_id=?").bind(khatma.id, day.id).run();
     if (khatma.status === "completed") {
@@ -1965,7 +2056,8 @@ __name222(achievementNumbers, "achievementNumbers");
 var TD_MEM = /* @__PURE__ */ new Map();
 async function tadabburJuz(env, j) {
   const n = String(j).padStart(2, "0");
-  if (TD_MEM.has(n)) return TD_MEM.get(n);
+  if (TD_MEM.has(n))
+    return TD_MEM.get(n);
   const key = "tdv3:j" + n;
   try {
     const cached = await env.KV.get(key);
@@ -2006,23 +2098,27 @@ async function tadabburPick(env, user, url) {
   const maxLen = Math.min(Math.max(Number(url.searchParams.get("max")) || 190, 80), 400);
   const maxAyah = Math.min(Math.max(Number(url.searchParams.get("maxAyah")) || 150, 60), 400);
   const arr = await tadabburJuz(env, juz);
-  if (!arr || !arr.length) return json({ ok: false, error: "no_items" }, 404);
+  if (!arr || !arr.length)
+    return json({ ok: false, error: "no_items" }, 404);
   const shortText = arr.filter((x) => x && x.t && String(x.t).length <= maxLen);
   let pool = shortText.filter((x) => x.a1 && String(x.a1).trim() && String(x.a1).length <= maxAyah);
   if (!pool.length) {
     pool = shortText.filter((x) => x.a1 && String(x.a1).trim()).sort((a, b) => String(a.a1).length - String(b.a1).length).slice(0, 40);
   }
-  if (!pool.length) pool = shortText.length ? shortText : arr.slice().sort((a, b) => String(a.t || "").length - String(b.t || "").length).slice(0, 25);
+  if (!pool.length)
+    pool = shortText.length ? shortText : arr.slice().sort((a, b) => String(a.t || "").length - String(b.t || "").length).slice(0, 25);
   const usedRes = await env.DB.prepare("SELECT item_id FROM tadabbur_used WHERE user_id=?").bind(user.id).all();
   const mine = new Set((usedRes && usedRes.results || []).map((r) => Number(r.item_id)));
   let cand = pool.filter((x) => !mine.has(Number(x.id)));
-  if (!cand.length) cand = pool.slice();
+  if (!cand.length)
+    cand = pool.slice();
   const cntRes = await env.DB.prepare("SELECT item_id, COUNT(*) AS c FROM tadabbur_used WHERE juz=? GROUP BY item_id").bind(juz).all();
   const counts = new Map((cntRes && cntRes.results || []).map((r) => [Number(r.item_id), Number(r.c) || 0]));
   let minC = Infinity;
   for (const x of cand) {
     const c = counts.get(Number(x.id)) || 0;
-    if (c < minC) minC = c;
+    if (c < minC)
+      minC = c;
   }
   const tier = cand.filter((x) => (counts.get(Number(x.id)) || 0) === minC);
   const rnd = new Uint32Array(1);
@@ -2042,7 +2138,8 @@ __name222(tadabburPick, "tadabburPick");
 var GENDER_GROUP_KEY = { male: "telegram_group_men", female: "telegram_group_women" };
 async function telegramTarget(env, gender) {
   const key = GENDER_GROUP_KEY[String(gender || "")];
-  if (!key) return null;
+  if (!key)
+    return null;
   return await setting(env, key, null);
 }
 __name(telegramTarget, "telegramTarget");
@@ -2050,9 +2147,11 @@ __name2(telegramTarget, "telegramTarget");
 __name22(telegramTarget, "telegramTarget");
 __name222(telegramTarget, "telegramTarget");
 async function rememberGroup(env, chat) {
-  if (!chat || chat.id == null) return;
+  if (!chat || chat.id == null)
+    return;
   const type = String(chat.type || "");
-  if (type !== "group" && type !== "supergroup") return;
+  if (type !== "group" && type !== "supergroup")
+    return;
   const ts = nowIso();
   try {
     await env.DB.prepare(
@@ -2075,7 +2174,8 @@ async function logOnce(env, key, userId, kind) {
   const res = await env.DB.prepare(
     "INSERT OR IGNORE INTO msg_log (id,user_id,kind,dedupe_key,status,created_at) VALUES (?,?,?,?,?,?)"
   ).bind(id, userId, kind, key, "pending", nowIso()).run();
-  if (res.meta && res.meta.changes) return id;
+  if (res.meta && res.meta.changes)
+    return id;
   try {
     const nowStr = nowIso();
     const staleBefore = new Date(Date.now() - 6e5).toISOString();
@@ -2122,16 +2222,22 @@ __name2(finishLog, "finishLog");
 __name22(finishLog, "finishLog");
 __name222(finishLog, "finishLog");
 async function notifyCertificate(env, user, khatma, ach, origin) {
-  if (!ach) return { skipped: "no_achievement" };
-  if (ach.cert_sent_at) return { skipped: "already_sent" };
-  if (user.role === "test") return { skipped: "test_role_no_group" };
-  if (!user.gender) return { skipped: "no_gender" };
+  if (!ach)
+    return { skipped: "no_achievement" };
+  if (ach.cert_sent_at)
+    return { skipped: "already_sent" };
+  if (user.role === "test")
+    return { skipped: "test_role_no_group" };
+  if (!user.gender)
+    return { skipped: "no_gender" };
   const chatId = await telegramTarget(env, user.gender);
-  if (!chatId) return { skipped: "no_gender_target" };
+  if (!chatId)
+    return { skipped: "no_gender_target" };
   const claim = await env.DB.prepare(
     "INSERT OR IGNORE INTO tg_posts (user_id, day_date, achievement_id, at) VALUES (?,?,?,?)"
   ).bind(user.id, `khatma:${ach.khatma_id}`, ach.id, nowIso()).run();
-  if (!claim.meta || !claim.meta.changes) return { skipped: "already_claimed" };
+  if (!claim.meta || !claim.meta.changes)
+    return { skipped: "already_claimed" };
   const logId = await logOnce(env, `tg:cert:${ach.id}`, user.id, "certificate");
   if (!logId) {
     try {
@@ -2160,12 +2266,15 @@ async function notifyCertificate(env, user, khatma, ach, origin) {
     if (!bytes && origin) {
       try {
         const r = await fetch(`${origin}/api/card/${ach.id}`);
-        if (r.ok) bytes = await r.arrayBuffer();
+        if (r.ok)
+          bytes = await r.arrayBuffer();
       } catch (e) {
       }
     }
-    if (bytes && bytes.byteLength > 1e3) res = await sendCardPhoto(env, chatId, bytes, caption, `khatma-cert-${ach.id}.png`);
-    else res = await sendMessage(env, chatId, caption);
+    if (bytes && bytes.byteLength > 1e3)
+      res = await sendCardPhoto(env, chatId, bytes, caption, `khatma-cert-${ach.id}.png`);
+    else
+      res = await sendMessage(env, chatId, caption);
   } catch (e) {
     await finishLog(env, logId, chatId, "failed", String(e.message || e).slice(0, 120));
     return { ok: false, error: "exception" };
@@ -2191,16 +2300,21 @@ __name2(notifyCertificate, "notifyCertificate");
 __name22(notifyCertificate, "notifyCertificate");
 __name222(notifyCertificate, "notifyCertificate");
 async function notifyAchievement(env, user, khatma, day, ach, origin, nums, withPhoto) {
-  if (ach && ach.cert_sent_at) return { skipped: "already_sent" };
-  if (user.role === "test") return { skipped: "test_role_no_group" };
-  if (!user.gender) return { skipped: "no_gender" };
+  if (ach && ach.cert_sent_at)
+    return { skipped: "already_sent" };
+  if (user.role === "test")
+    return { skipped: "test_role_no_group" };
+  if (!user.gender)
+    return { skipped: "no_gender" };
   const chatId = await telegramTarget(env, user.gender);
-  if (!chatId) return { skipped: "no_gender_target" };
+  if (!chatId)
+    return { skipped: "no_gender_target" };
   const dayDate = day && (day.greg_date || day.hijri_date) || String(day && day.id) || "";
   const claim = await env.DB.prepare(
     "INSERT OR IGNORE INTO tg_posts (user_id, day_date, achievement_id, at) VALUES (?,?,?,?)"
   ).bind(user.id, dayDate, ach && ach.id || "", nowIso()).run();
-  if (!claim.meta || !claim.meta.changes) return { skipped: "daily_limit" };
+  if (!claim.meta || !claim.meta.changes)
+    return { skipped: "daily_limit" };
   const releaseClaim = /* @__PURE__ */ __name222(async () => {
     try {
       await env.DB.prepare("DELETE FROM tg_posts WHERE user_id=? AND day_date=?").bind(user.id, dayDate).run();
@@ -2230,7 +2344,8 @@ async function notifyAchievement(env, user, khatma, day, ach, origin, nums, with
       if (!bytes) {
         try {
           const r = await fetch(`${origin}/api/card/${ach.id}`);
-          if (r.ok) bytes = await r.arrayBuffer();
+          if (r.ok)
+            bytes = await r.arrayBuffer();
         } catch {
         }
       }
@@ -2239,7 +2354,8 @@ async function notifyAchievement(env, user, khatma, day, ach, origin, nums, with
       } else {
         res = await sendCardPhoto(env, chatId, `${origin}/api/card/${ach.id}`, caption);
       }
-      if (!res || !res.ok) res = await sendMessage(env, chatId, caption);
+      if (!res || !res.ok)
+        res = await sendMessage(env, chatId, caption);
     } else {
       res = await sendMessage(env, chatId, caption);
     }
@@ -2250,7 +2366,8 @@ async function notifyAchievement(env, user, khatma, day, ach, origin, nums, with
   const via = confirmed ? res.result?.photo ? "photo" : "text" : "none";
   const tgTag = user && user.telegram_username ? `|tg:@${user.telegram_username}` : "";
   await finishLog(env, logId, chatId, confirmed ? "sent" : "failed", confirmed ? `via:${via}${tgTag}` : res && res.description || "no_message_id", confirmed ? res.result.message_id : null);
-  if (!confirmed && res && res.ok) console.error("achievement send unconfirmed (no message_id)", ach && ach.id);
+  if (!confirmed && res && res.ok)
+    console.error("achievement send unconfirmed (no message_id)", ach && ach.id);
   if (res.ok && ach && ach.id) {
     await env.DB.prepare("UPDATE achievements SET cert_sent_at=? WHERE id=? AND cert_sent_at IS NULL").bind(nowIso(), ach.id).run();
     try {
@@ -2270,7 +2387,8 @@ async function maybeFlushCards(env) {
   try {
     const k = "flush:ts";
     const last = Number(await env.KV.get(k) || 0);
-    if (Date.now() - last < 2e4) return 0;
+    if (Date.now() - last < 2e4)
+      return 0;
     await env.KV.put(k, String(Date.now()), { expirationTtl: 120 });
   } catch (e) {
   }
@@ -2294,17 +2412,21 @@ async function flushPendingCards(env) {
     try {
       const khatma = await env.DB.prepare("SELECT * FROM khatmas WHERE id=?").bind(ach.khatma_id).first();
       const user = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(ach.user_id).first();
-      if (!khatma || !user) continue;
+      if (!khatma || !user)
+        continue;
       if (ach.kind === "khatma" || !ach.day_id) {
         const certRes = await notifyCertificate(env, user, khatma, ach, origin);
-        if (certRes && certRes.ok) sent++;
+        if (certRes && certRes.ok)
+          sent++;
         continue;
       }
       const day = await env.DB.prepare("SELECT * FROM khatma_days WHERE id=?").bind(ach.day_id).first();
-      if (!day) continue;
+      if (!day)
+        continue;
       const nums = await achievementNumbers(env, user.id, khatma, day);
       const res = await notifyAchievement(env, user, khatma, day, ach, origin, nums, true);
-      if (res && res.ok) sent++;
+      if (res && res.ok)
+        sent++;
     } catch (e) {
       console.error("flush card failed", ach.id, e.message);
     }
@@ -2333,7 +2455,8 @@ __name22(localDateStr, "localDateStr");
 __name222(localDateStr, "localDateStr");
 async function ensureWebhookSync(env) {
   try {
-    if (await env.KV.get("webhook_sync") === "v4") return;
+    if (await env.KV.get("webhook_sync") === "v4")
+      return;
     await setWebhook(env, `${env.PUBLIC_ORIGIN}/api/telegram/webhook`, env.TELEGRAM_WEBHOOK_SECRET || "", false);
     await setMyCommands(env);
     await env.KV.put("webhook_sync", "v4", { expirationTtl: 60 * 60 * 24 * 365 });
@@ -2351,7 +2474,8 @@ function botReminderOrder(texts) {
     const k = byKind[t.kind] ? t.kind : "athar";
     byKind[k].push(t);
   }
-  for (const k of Object.keys(byKind)) byKind[k].sort((a, b) => String(a.body).length - String(b.body).length);
+  for (const k of Object.keys(byKind))
+    byKind[k].sort((a, b) => String(a.body).length - String(b.body).length);
   const order = [];
   const kinds = ["sahih", "ayat", "athar", "daily"];
   let i = 0;
@@ -2364,11 +2488,13 @@ function botReminderOrder(texts) {
         added = true;
       }
     }
-    if (!added) break;
+    if (!added)
+      break;
     i++;
   }
   const warm = order.findIndex((t) => t.id === "s1");
-  if (warm > 0) order.unshift(order.splice(warm, 1)[0]);
+  if (warm > 0)
+    order.unshift(order.splice(warm, 1)[0]);
   return order;
 }
 __name(botReminderOrder, "botReminderOrder");
@@ -2607,26 +2733,33 @@ async function sendDailyQuote(env) {
     if (ok) {
       await quoteCommit(env, t.key, pick2.state, pick2.idx);
       report[t.key] = "sent";
-    } else report[t.key] = "fail";
+    } else
+      report[t.key] = "fail";
   }
   const pick = await quotePick(env, "pm");
   const { results } = await env.DB.prepare("SELECT chat_id FROM bot_users ORDER BY created_at").all();
   const seenQuoteChats = /* @__PURE__ */ new Set();
-  if (men) seenQuoteChats.add(String(men).trim());
-  if (women) seenQuoteChats.add(String(women).trim());
+  if (men)
+    seenQuoteChats.add(String(men).trim());
+  if (women)
+    seenQuoteChats.add(String(women).trim());
   const list = (results || []).filter((r) => {
     const k = String(r.chat_id == null ? "" : r.chat_id).trim();
-    if (!k || seenQuoteChats.has(k)) return false;
+    if (!k || seenQuoteChats.has(k))
+      return false;
     seenQuoteChats.add(k);
     return true;
   });
   let sent = 0, failed = 0;
   for (let i = 0; i < list.length && i < 200; i++) {
     const ok = await postQuote(env, list[i].chat_id, BOT_QUOTES[pick.idx] + "\n\n\u{1F517} " + origin);
-    if (ok) sent++;
-    else failed++;
+    if (ok)
+      sent++;
+    else
+      failed++;
   }
-  if (sent) await quoteCommit(env, "pm", pick.state, pick.idx);
+  if (sent)
+    await quoteCommit(env, "pm", pick.state, pick.idx);
   report.pm = "sent:" + sent + " failed:" + failed;
   return report;
 }
@@ -2638,15 +2771,18 @@ async function runDailyQuotes(env) {
   if (!plan || plan.date !== now.date || !Array.isArray(plan.slots)) {
     const count = Math.random() < 0.45 ? 1 : 2;
     const slots = [];
-    for (let i = 0; i < count; i++) slots.push(360 + Math.floor(Math.random() * (17 * 60)));
+    for (let i = 0; i < count; i++)
+      slots.push(360 + Math.floor(Math.random() * (17 * 60)));
     slots.sort((a, b) => a - b);
     plan = { date: now.date, slots, sent: [] };
     await setSetting(env, QUOTE_SLOTS_KEY, plan);
   }
   for (let i = 0; i < plan.slots.length; i++) {
-    if (plan.sent.indexOf(i) >= 0) continue;
+    if (plan.sent.indexOf(i) >= 0)
+      continue;
     const slot = plan.slots[i];
-    if (now.minutes < slot) continue;
+    if (now.minutes < slot)
+      continue;
     if (now.minutes > slot + 45) {
       plan.sent.push(i);
       await setSetting(env, QUOTE_SLOTS_KEY, plan);
@@ -2709,14 +2845,17 @@ __name(dailyWirdKeyboard, "dailyWirdKeyboard");
 __name2(dailyWirdKeyboard, "dailyWirdKeyboard");
 async function runDailyWirdReminder(env) {
   const enabled = await setting(env, "daily_reminder_enabled", true);
-  if (enabled === false || enabled === "false") return;
+  if (enabled === false || enabled === "false")
+    return;
   const time = String(await setting(env, "daily_reminder_time", "06:00") || "06:00");
   const now = cairoNow();
   const [th, tm] = time.split(":").map((x) => parseInt(x, 10) || 0);
   const target = th * 60 + tm;
-  if (now.minutes < target || now.minutes > target + 120) return;
+  if (now.minutes < target || now.minutes > target + 120)
+    return;
   const last = await setting(env, "daily_reminder_date", null);
-  if (last === now.date) return;
+  if (last === now.date)
+    return;
   const [yy, mm, dd] = now.date.split("-").map(Number);
   const h = hijriOf(new Date(Date.UTC(yy, mm - 1, dd, 12, 0, 0)));
   const juz = Math.min(30, Math.max(1, h.day || 1));
@@ -2731,8 +2870,10 @@ async function runDailyWirdReminder(env) {
     try {
       const r = await sendMessage(env, String(testChat), text, { reply_markup: kb });
       ok = !!(r && r.ok);
-      if (ok) tMid = r.result && r.result.message_id != null ? String(r.result.message_id) : null;
-      else tErr = r && r.description || "unknown";
+      if (ok)
+        tMid = r.result && r.result.message_id != null ? String(r.result.message_id) : null;
+      else
+        tErr = r && r.description || "unknown";
     } catch (e) {
       tErr = String(e && e.message || e);
     }
@@ -2748,16 +2889,20 @@ async function runDailyWirdReminder(env) {
   const seenChats = /* @__PURE__ */ new Set();
   const addChat = /* @__PURE__ */ __name((v) => {
     const k = String(v == null ? "" : v).trim();
-    if (!k || seenChats.has(k)) return;
+    if (!k || seenChats.has(k))
+      return;
     seenChats.add(k);
     chats.push(k);
   }, "addChat");
   const men = await setting(env, "telegram_group_men", null);
   const women = await setting(env, "telegram_group_women", null);
-  if (men) addChat(men);
-  if (women) addChat(women);
+  if (men)
+    addChat(men);
+  if (women)
+    addChat(women);
   const { results } = await env.DB.prepare("SELECT chat_id FROM bot_users ORDER BY created_at").all();
-  for (const r of results || []) addChat(r.chat_id);
+  for (const r of results || [])
+    addChat(r.chat_id);
   let sent = 0;
   const fails = [];
   const report = [];
@@ -2786,7 +2931,8 @@ async function runDailyWirdReminder(env) {
       console.error("daily_wird log failed", String(chat), e2 && e2.message);
     }
   }
-  if (sent) await setSetting(env, "daily_reminder_date", now.date);
+  if (sent)
+    await setSetting(env, "daily_reminder_date", now.date);
   const lastPayload = { date: now.date, juz, sent, total: chats.length, fails: fails.slice(0, 10), report: report.slice(0, 30), at: (/* @__PURE__ */ new Date()).toISOString() };
   try {
     await setSetting(env, "daily_reminder_last", lastPayload);
@@ -2816,17 +2962,21 @@ async function runBotReminders(env) {
   } catch (e) {
     return;
   }
-  if (!rows.length) return;
+  if (!rows.length)
+    return;
   const tq = await env.DB.prepare("SELECT id,body,source,kind FROM reminder_texts").all();
   const texts = (tq.results || []).filter((t) => String(t.body || "").length <= 200);
-  if (!texts.length) return;
+  if (!texts.length)
+    return;
   const order = botReminderOrder(texts);
   for (const b of rows) {
     try {
       const [hh, mm] = String(b.rem_time || "05:00").split(":").map(Number);
       const target = hh * 60 + mm;
-      if (nowMin < target || nowMin >= target + 15) continue;
-      if (b.last_rem_date === today) continue;
+      if (nowMin < target || nowMin >= target + 15)
+        continue;
+      if (b.last_rem_date === today)
+        continue;
       let used = [];
       if (b.rem_month === month && b.rem_used) {
         try {
@@ -2835,14 +2985,16 @@ async function runBotReminders(env) {
           used = [];
         }
       }
-      if (used.length >= order.length) used = [];
+      if (used.length >= order.length)
+        used = [];
       const pick = order.find((t) => !used.includes(t.id)) || order[0];
       const body2 = `\u23F0 <b>\u0647\u0644 \u0642\u0631\u0623\u062A \u0648\u0631\u062F\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u061F</b>
 
 ${pick.body}
 
 <i>${pick.source || ""}</i>`;
-      if (!b.chat_id || Number(b.chat_id) <= 0) continue;
+      if (!b.chat_id || Number(b.chat_id) <= 0)
+        continue;
       const res = await sendMessage(env, b.chat_id, body2, {
         reply_markup: { inline_keyboard: [[{ text: "\u0627\u0628\u062F\u0623 \u0627\u0644\u0642\u0631\u0627\u0621\u0629", callback_data: "pg:read" }]] }
       });
@@ -2871,10 +3023,13 @@ async function runReminders(env) {
       const target = hh * 60 + mm;
       const nowMin = localMinutes(now, rtz);
       const today = localDateStr(now, rtz);
-      if (r.last_sent_date === today) continue;
-      if (nowMin < target || nowMin >= target + 15) continue;
+      if (r.last_sent_date === today)
+        continue;
+      if (nowMin < target || nowMin >= target + 15)
+        continue;
       const khatma = await activeKhatma(env, r.user_id);
-      if (!khatma) continue;
+      if (!khatma)
+        continue;
       const payload = await khatmaPayload(env, khatma, rtz);
       const day = payload.stats.today;
       if (r.skip_if_done && day && day.status === "done") {
@@ -2886,7 +3041,8 @@ async function runReminders(env) {
       if (r.channel !== "push" && privChat && hasToken(env)) {
         const res = await sendMessage(env, privChat, `\u23F0 ${text}`);
         const logId = await logOnce(env, `tg:reminder:${r.user_id}:${today}`, r.user_id, "reminder");
-        if (logId) await finishLog(env, logId, privChat, res.ok ? "sent" : "failed", res.description || null, res.result?.message_id);
+        if (logId)
+          await finishLog(env, logId, privChat, res.ok ? "sent" : "failed", res.description || null, res.result?.message_id);
       }
       if (r.channel !== "telegram") {
         const { results: subs } = await env.DB.prepare("SELECT * FROM push_subs WHERE user_id=?").bind(r.user_id).all();
@@ -2921,9 +3077,11 @@ function sanawiTotalDays(startedOn) {
   const y = +startedOn.slice(0, 4);
   const isLeap = /* @__PURE__ */ __name222((yy) => yy % 4 === 0 && yy % 100 !== 0 || yy % 400 === 0, "isLeap");
   for (const yy of [y, y + 1]) {
-    if (!isLeap(yy)) continue;
+    if (!isLeap(yy))
+      continue;
     const d = sanawiDaysBetween(startedOn, `${yy}-02-29`);
-    if (d >= 0 && d <= 365) return 366;
+    if (d >= 0 && d <= 365)
+      return 366;
   }
   return 365;
 }
@@ -2943,7 +3101,8 @@ async function sanawiDayPauseCount(env, totalDays, dayIndex) {
   const key = "sncount:" + totalDays + ":" + dayIndex;
   try {
     const hit = await env.KV.get(key);
-    if (hit !== null && hit !== void 0) return Number(hit) || 0;
+    if (hit !== null && hit !== void 0)
+      return Number(hit) || 0;
   } catch (e) {
   }
   try {
@@ -2954,7 +3113,8 @@ async function sanawiDayPauseCount(env, totalDays, dayIndex) {
     const start = b[0], end = b[1];
     let n = 0;
     for (const m of days.months || []) {
-      if (m[1] <= start || m[0] >= end) continue;
+      if (m[1] <= start || m[0] >= end)
+        continue;
       const chunk = await (await env.ASSETS.fetch(new Request(base + "/data/sanawi/" + m[2]))).json();
       n += chunk.slice(Math.max(start, m[0]) - m[0], Math.min(end, m[1]) - m[0]).length;
     }
@@ -2976,7 +3136,8 @@ __name22(sanawiDayPauseCount, "sanawiDayPauseCount");
 __name222(sanawiDayPauseCount, "sanawiDayPauseCount");
 async function sanawiState(env, user, tz) {
   const row = await env.DB.prepare("SELECT * FROM sanawi WHERE user_id=?").bind(user.id).first();
-  if (!row) return { started: false, total: SANAWI_TOTAL };
+  if (!row)
+    return { started: false, total: SANAWI_TOTAL };
   const total = row.total_days || 365;
   const daysDone = await sanawiCompletedDays(env, user.id);
   const dayIndex = Math.min(daysDone + 1, total);
@@ -3021,7 +3182,8 @@ __name222(startSanawi, "startSanawi");
 async function readSanawi(req, env, user, url) {
   const tz = await userTz(env, user, url.searchParams.get("tz"));
   const row = await env.DB.prepare("SELECT * FROM sanawi WHERE user_id=?").bind(user.id).first();
-  if (!row) return bad("\u0644\u0645 \u062A\u0628\u062F\u0623 \u0627\u0644\u062E\u062A\u0645\u0629 \u0627\u0644\u0633\u0646\u0648\u064A\u0629 \u0628\u0639\u062F", 400);
+  if (!row)
+    return bad("\u0644\u0645 \u062A\u0628\u062F\u0623 \u0627\u0644\u062E\u062A\u0645\u0629 \u0627\u0644\u0633\u0646\u0648\u064A\u0629 \u0628\u0639\u062F", 400);
   let body2 = {};
   try {
     body2 = await req.json();
@@ -3030,7 +3192,8 @@ async function readSanawi(req, env, user, url) {
   }
   const pauseId = Number(body2.pause_id);
   const total = row.total_days || 365;
-  if (!pauseId || pauseId < 1) return bad("\u0648\u0642\u0641\u0629 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u0629", 400);
+  if (!pauseId || pauseId < 1)
+    return bad("\u0648\u0642\u0641\u0629 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u0629", 400);
   const daysDone = await sanawiCompletedDays(env, user.id);
   const dayIndex = Math.min(daysDone + 1, total);
   await env.DB.prepare("INSERT OR IGNORE INTO sanawi_reads (user_id, day_index, pause_id, read_at) VALUES (?,?,?,?)").bind(user.id, dayIndex, pauseId, nowIso()).run();
@@ -3248,7 +3411,9 @@ var BQ_STAGES = [
 function bqStageState(total) {
   const t = Math.max(0, Number(total) || 0);
   let cur = -1;
-  for (let k = 0; k < BQ_STAGES.length; k++) if (t >= BQ_STAGES[k].day) cur = k;
+  for (let k = 0; k < BQ_STAGES.length; k++)
+    if (t >= BQ_STAGES[k].day)
+      cur = k;
   const nextIdx = cur + 1 < BQ_STAGES.length ? cur + 1 : -1;
   const stages = BQ_STAGES.map(function(sg, k) {
     return { i: k + 1, day: sg.day, name: sg.name, state: k <= cur ? "done" : k === nextIdx ? "current" : "locked" };
@@ -3261,16 +3426,21 @@ function bqStageState(total) {
 __name(bqStageState, "bqStageState");
 __name2(bqStageState, "bqStageState");
 function bqKindOf(d) {
-  if (BQ_STATIONS[d] || d === 30) return "station";
-  if (d % 7 === 0) return "weekly";
+  if (BQ_STATIONS[d] || d === 30)
+    return "station";
+  if (d % 7 === 0)
+    return "weekly";
   return "daily";
 }
 __name(bqKindOf, "bqKindOf");
 __name2(bqKindOf, "bqKindOf");
 function bqCandidate(d) {
-  if (BQ_STATIONS[d]) return BQ_STATIONS[d];
-  if (d === 30) return BQ_TITLES[30];
-  if (BQ_TITLES[d]) return BQ_TITLES[d];
+  if (BQ_STATIONS[d])
+    return BQ_STATIONS[d];
+  if (d === 30)
+    return BQ_TITLES[30];
+  if (BQ_TITLES[d])
+    return BQ_TITLES[d];
   if (d % 7 === 0) {
     const w = Math.floor(d / 7) - 1;
     return BQ_WEEKLY[w % BQ_WEEKLY.length];
@@ -3279,7 +3449,7 @@ function bqCandidate(d) {
 }
 __name(bqCandidate, "bqCandidate");
 __name2(bqCandidate, "bqCandidate");
-var BQ_MAP = (function() {
+var BQ_MAP = function() {
   const HORIZON = 4e3;
   const map = {};
   const used = {};
@@ -3303,7 +3473,7 @@ var BQ_MAP = (function() {
     map[d] = t;
   }
   return map;
-})();
+}();
 function bqAddDays(iso, n) {
   const d = /* @__PURE__ */ new Date(iso + "T00:00:00Z");
   d.setUTCDate(d.getUTCDate() + n);
@@ -3336,7 +3506,9 @@ __name(bqStationList, "bqStationList");
 __name2(bqStationList, "bqStationList");
 function bqNextStation(day) {
   const list = bqStationList();
-  for (const d of list) if (d > day) return d;
+  for (const d of list)
+    if (d > day)
+      return d;
   return (Math.floor(day / 365) + 1) * 365;
 }
 __name(bqNextStation, "bqNextStation");
@@ -3354,7 +3526,8 @@ function bqJourney(total, missDate, today) {
   const to = Math.min(next, cur + 9);
   const nodes = [];
   for (let d = from; d <= to; d++) {
-    if (d === cur + 1 && missDate && bqDaysBetween(missDate, today) <= 30) nodes.push({ miss: true, date: missDate });
+    if (d === cur + 1 && missDate && bqDaysBetween(missDate, today) <= 30)
+      nodes.push({ miss: true, date: missDate });
     nodes.push(bqNode(d, cur));
   }
   if (next > to) {
@@ -3443,7 +3616,8 @@ async function completeBaqara(req, env, user, url) {
   const today = todayStrLocal(tz);
   const yesterday = bqAddDays(today, -1);
   const row = await ensureBaqaraRow(env, user.id, today, tz);
-  if (row && row.last_done_date === today) return json(Object.assign({ ok: true, already: true }, await bqState(env, user, tz)));
+  if (row && row.last_done_date === today)
+    return json(Object.assign({ ok: true, already: true }, await bqState(env, user, tz)));
   const prevStreak = Number(row.streak) || 0;
   const streak = row.last_done_date === yesterday ? prevStreak + 1 : 1;
   const total = (Number(row.total_days) || 0) + 1;
@@ -3460,15 +3634,20 @@ async function answerBaqara(req, env, user, url) {
   const tz = await userTz(env, user, url.searchParams.get("tz"));
   const b = await body(req) || {};
   const ans = b.answer === "yes" ? "yes" : b.answer === "no" ? "no" : null;
-  if (!ans) return bad("\u0625\u062C\u0627\u0628\u0629 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u0629", 400);
+  if (!ans)
+    return bad("\u0625\u062C\u0627\u0628\u0629 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u0629", 400);
   const today = todayStrLocal(tz);
   const yesterday = bqAddDays(today, -1);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || "")) ? String(b.date) : yesterday;
-  if (date >= today) return bad("\u0644\u0627 \u064A\u0645\u0643\u0646 \u062A\u0633\u062C\u064A\u0644 \u0625\u062C\u0627\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u062D\u0627\u0644\u064A.", 400);
+  if (date >= today)
+    return bad("\u0644\u0627 \u064A\u0645\u0643\u0646 \u062A\u0633\u062C\u064A\u0644 \u0625\u062C\u0627\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u062D\u0627\u0644\u064A.", 400);
   const row = await env.DB.prepare("SELECT * FROM baqara WHERE user_id=?").bind(user.id).first();
-  if (!row) return bad("\u0644\u0645 \u062A\u0628\u062F\u0623 \u0627\u0644\u0631\u062D\u0644\u0629 \u0628\u0639\u062F", 400);
-  if (row.asked_date && String(row.asked_date) === date) return json(Object.assign({ ok: true, already: true }, await bqState(env, user, tz)));
-  if (row.last_done_date === date) return json(Object.assign({ ok: true, already: true }, await bqState(env, user, tz)));
+  if (!row)
+    return bad("\u0644\u0645 \u062A\u0628\u062F\u0623 \u0627\u0644\u0631\u062D\u0644\u0629 \u0628\u0639\u062F", 400);
+  if (row.asked_date && String(row.asked_date) === date)
+    return json(Object.assign({ ok: true, already: true }, await bqState(env, user, tz)));
+  if (row.last_done_date === date)
+    return json(Object.assign({ ok: true, already: true }, await bqState(env, user, tz)));
   if (ans === "yes") {
     const total = (Number(row.total_days) || 0) + 1;
     const t = bqTitleFor(total);
@@ -3503,11 +3682,13 @@ __name2(putBaqaraReminder, "putBaqaraReminder");
 async function testBaqaraPush(req, env, user) {
   const subs = await env.DB.prepare("SELECT * FROM push_subs WHERE user_id=?").bind(user.id).all();
   const list = subs && subs.results || [];
-  if (!list.length) return bad("\u0644\u0627 \u064A\u0648\u062C\u062F \u0627\u0634\u062A\u0631\u0627\u0643 \u0625\u0634\u0639\u0627\u0631\u0627\u062A \u0645\u0633\u062C\u0644 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632", 404);
+  if (!list.length)
+    return bad("\u0644\u0627 \u064A\u0648\u062C\u062F \u0627\u0634\u062A\u0631\u0627\u0643 \u0625\u0634\u0639\u0627\u0631\u0627\u062A \u0645\u0633\u062C\u0644 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632", 404);
   const out = [];
   for (const s of list) {
     const r = await sendPush(env, s, { title: "\u0631\u062D\u0644\u062A\u0643 \u0645\u0639 \u0633\u0648\u0631\u0629 \u0627\u0644\u0628\u0642\u0631\u0629", body: "\u0644\u0627 \u062A\u0646\u0633\u0649 \u0642\u0631\u0627\u0621\u0629 \u0633\u0648\u0631\u0629 \u0627\u0644\u0628\u0642\u0631\u0629", url: "/app#/baqara", kind: "baqara", test: true });
-    if (r.status === 404 || r.status === 410) await env.DB.prepare("DELETE FROM push_subs WHERE id=?").bind(s.id).run();
+    if (r.status === 404 || r.status === 410)
+      await env.DB.prepare("DELETE FROM push_subs WHERE id=?").bind(s.id).run();
     out.push(r);
   }
   return json({ ok: true, results: out });
@@ -3530,10 +3711,13 @@ async function runBaqaraReminders(env) {
       const target = Number(parts[0]) * 60 + Number(parts[1] || 0);
       const nowMin = localMinutes(now, rtz);
       const today = localDateStr(now, rtz);
-      if (row.last_sent_date === today) continue;
-      if (nowMin < target || nowMin >= target + 15) continue;
+      if (row.last_sent_date === today)
+        continue;
+      if (nowMin < target || nowMin >= target + 15)
+        continue;
       const st = await env.DB.prepare("SELECT * FROM baqara WHERE user_id=?").bind(row.user_id).first();
-      if (!st) continue;
+      if (!st)
+        continue;
       const yesterday = bqAddDays(today, -1);
       const lastDone = st.last_done_date ? String(st.last_done_date) : null;
       if (lastDone === today) {
@@ -3546,7 +3730,8 @@ async function runBaqaraReminders(env) {
       const subs = await env.DB.prepare("SELECT * FROM push_subs WHERE user_id=?").bind(row.user_id).all();
       for (const s of subs && subs.results || []) {
         const res = await sendPush(env, s, payload);
-        if (res.status === 404 || res.status === 410) await env.DB.prepare("DELETE FROM push_subs WHERE id=?").bind(s.id).run();
+        if (res.status === 404 || res.status === 410)
+          await env.DB.prepare("DELETE FROM push_subs WHERE id=?").bind(s.id).run();
       }
       await env.DB.prepare("UPDATE baqara_reminders SET last_sent_date=? WHERE user_id=?").bind(today, row.user_id).run();
     } catch (e) {
@@ -3573,7 +3758,8 @@ function dayNotStarted(day, url, tz) {
   let today = serverToday;
   if (/^\d{4}-\d{2}-\d{2}$/.test(ld || "")) {
     const diff = ((/* @__PURE__ */ new Date(ld + "T00:00:00Z")).getTime() - (/* @__PURE__ */ new Date(serverToday + "T00:00:00Z")).getTime()) / 864e5;
-    if (diff <= 1 && diff >= -1) today = ld;
+    if (diff <= 1 && diff >= -1)
+      today = ld;
   }
   return String(day.greg_date || "") > today;
 }
@@ -3585,24 +3771,30 @@ async function route(req, env, exec, url) {
   const p = url.pathname;
   const m = req.method;
   let match;
-  if (p === "/api/auth/enter" && m === "POST") return enterAccount(req, env);
-  if (p === "/api/health") return json({ ok: true, app: "\u062E\u062A\u0645\u062A\u064A \u0627\u0644\u0634\u0647\u0631\u064A\u0629", time: nowIso(), google: !!env.GOOGLE_CLIENT_ID, telegram: hasToken(env), push: !!env.VAPID_PRIVATE_JWK });
+  if (p === "/api/auth/enter" && m === "POST")
+    return enterAccount(req, env);
+  if (p === "/api/health")
+    return json({ ok: true, app: "\u062E\u062A\u0645\u062A\u064A \u0627\u0644\u0634\u0647\u0631\u064A\u0629", time: nowIso(), google: !!env.GOOGLE_CLIENT_ID, telegram: hasToken(env), push: !!env.VAPID_PRIVATE_JWK });
   if (p === "/api/guest-import" && m === "POST") {
     const gu = await currentUser(req, env);
-    if (!gu) return bad("\u064A\u062C\u0628 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644", 401);
+    if (!gu)
+      return bad("\u064A\u062C\u0628 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644", 401);
     const tz = await userTz(env, gu, url.searchParams.get("tz"));
     const b = await body(req) || {};
     const items = Array.isArray(b.days) ? b.days.slice(0, 40) : [];
     let khatma = await activeKhatma(env, gu.id);
-    if (!khatma) khatma = await createKhatmaForUser(env, gu.id, "current");
+    if (!khatma)
+      khatma = await createKhatmaForUser(env, gu.id, "current");
     const { results: rows } = await env.DB.prepare("SELECT * FROM khatma_days WHERE khatma_id=?").bind(khatma.id).all();
     const byDay = new Map(rows.map((r) => [Number(r.day_number), r]));
     const ts = nowIso();
     let moved = 0;
     for (const it of items) {
       const d = byDay.get(Number(it && it.day));
-      if (!d || it.status !== "done" && it.status !== "skipped") continue;
-      if (d.status === "done" || d.status === "skipped") continue;
+      if (!d || it.status !== "done" && it.status !== "skipped")
+        continue;
+      if (d.status === "done" || d.status === "skipped")
+        continue;
       await env.DB.prepare("UPDATE khatma_days SET status=?, completed_at=? WHERE id=?").bind(it.status, ts, d.id).run();
       if (it.status === "done") {
         await env.DB.prepare("UPDATE khatma_days SET cert_issued_at=? WHERE id=? AND cert_issued_at IS NULL").bind(ts, d.id).run();
@@ -3617,7 +3809,8 @@ async function route(req, env, exec, url) {
     const payload = await khatmaPayload(env, khatma, tz);
     return json({ ok: true, moved, ...payload });
   }
-  if (p === "/api/admin/telegram/delete") return bad("\u0627\u0644\u0645\u0633\u0627\u0631 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F: " + p, 404);
+  if (p === "/api/admin/telegram/delete")
+    return bad("\u0627\u0644\u0645\u0633\u0627\u0631 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F: " + p, 404);
   if (p === "/api/telegram/webhook" && m === "POST") {
     if (env.TELEGRAM_WEBHOOK_SECRET && req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.TELEGRAM_WEBHOOK_SECRET) {
       return bad("forbidden", 403);
@@ -3631,7 +3824,8 @@ async function route(req, env, exec, url) {
       }
       return json({ ok: true });
     }
-    if (!update || !update.message && !update.callback_query) return json({ ok: true });
+    if (!update || !update.message && !update.callback_query)
+      return json({ ok: true });
     if (update && update.callback_query) {
       const cb = update.callback_query;
       let cbRes = null;
@@ -3644,7 +3838,8 @@ async function route(req, env, exec, url) {
       return json({ ok: true });
     }
     const msg = update?.message;
-    if (!msg || !msg.chat || msg.chat.id == null) return json({ ok: true });
+    if (!msg || !msg.chat || msg.chat.id == null)
+      return json({ ok: true });
     const chatId = String(msg.chat.id);
     if (msg.chat.type === "group" || msg.chat.type === "supergroup") {
       try {
@@ -3708,12 +3903,14 @@ async function route(req, env, exec, url) {
   }
   if (p === "/api/tadabbur/pick" && m === "GET") {
     const tu = await currentUser(req, env);
-    if (!tu) return bad("\u064A\u062C\u0628 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644", 401);
+    if (!tu)
+      return bad("\u064A\u062C\u0628 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644", 401);
     return tadabburPick(env, tu, url);
   }
   if (match = p.match(/^\/api\/card\/([\w-]+)$/)) {
     const v = await env.KV.getWithMetadata(`card:${match[1]}`, "arrayBuffer");
-    if (!v.value) return new Response("not found", { status: 404 });
+    if (!v.value)
+      return new Response("not found", { status: 404 });
     return new Response(v.value, {
       headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" }
     });
@@ -3727,10 +3924,13 @@ async function route(req, env, exec, url) {
     }
     return json({ ok: true }, 200, { "Set-Cookie": clearCookie() });
   }
-  if (p === "/api/identity" && m === "POST") return identity(req, env, user);
-  if (p === "/api/me/gender" && m === "POST") return setGender(req, env, user);
+  if (p === "/api/identity" && m === "POST")
+    return identity(req, env, user);
+  if (p === "/api/me/gender" && m === "POST")
+    return setGender(req, env, user);
   if (!user) {
-    if (p.startsWith("/api/")) return bad("\u064A\u062C\u0628 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644", 401);
+    if (p.startsWith("/api/"))
+      return bad("\u064A\u062C\u0628 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644", 401);
   }
   if (p === "/api/telegram/link-code" && m === "POST") {
     const code = randomHex(3).toUpperCase();
@@ -3755,11 +3955,13 @@ async function route(req, env, exec, url) {
     const name = (b.name ?? user.name).toString().trim().slice(0, 80);
     const phone = b.phone === void 0 ? user.phone : (b.phone || "").toString().trim().slice(0, 30) || null;
     const tgUser = b.telegram_username === void 0 ? user.telegram_username : (b.telegram_username || "").toString().replace(/^@/, "").trim().slice(0, 40) || null;
-    if (name.trim().length < 2) return bad("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0623\u0648 \u0643\u0646\u064A\u062A\u0643");
+    if (name.trim().length < 2)
+      return bad("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0623\u0648 \u0643\u0646\u064A\u062A\u0643");
     if (phone) {
       const digits = phone.replace(/\D/g, "").slice(-9);
       const clash = await env.DB.prepare("SELECT id FROM users WHERE id<>? AND phone IS NOT NULL AND replace(replace(phone,'+',''),' ','') LIKE ?").bind(user.id, "%" + digits).first();
-      if (clash) return bad("\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641 \u0645\u0633\u062A\u062E\u062F\u0645 \u0641\u064A \u062D\u0633\u0627\u0628 \u0622\u062E\u0631");
+      if (clash)
+        return bad("\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641 \u0645\u0633\u062A\u062E\u062F\u0645 \u0641\u064A \u062D\u0633\u0627\u0628 \u0622\u062E\u0631");
     }
     await env.DB.prepare("UPDATE users SET name=?, phone=?, telegram_username=? WHERE id=?").bind(name, phone, tgUser, user.id).run();
     const fresh = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(user.id).first();
@@ -3767,11 +3969,13 @@ async function route(req, env, exec, url) {
   }
   if (p === "/api/me/avatar" && m === "POST") {
     const buf = await req.arrayBuffer();
-    if (buf.byteLength > 6e5) return bad("\u0627\u0644\u0635\u0648\u0631\u0629 \u0643\u0628\u064A\u0631\u0629\u060C \u0627\u0644\u062D\u062F 600 \u0643\u064A\u0644\u0648\u0628\u0627\u064A\u062A", 413);
+    if (buf.byteLength > 6e5)
+      return bad("\u0627\u0644\u0635\u0648\u0631\u0629 \u0643\u0628\u064A\u0631\u0629\u060C \u0627\u0644\u062D\u062F 600 \u0643\u064A\u0644\u0648\u0628\u0627\u064A\u062A", 413);
     const head = new Uint8Array(buf.slice(0, 4));
     const isPng = head[0] === 137 && head[1] === 80;
     const isJpg = head[0] === 255 && head[1] === 216;
-    if (!isPng && !isJpg) return bad("\u0627\u0644\u0645\u0644\u0641 \u0644\u064A\u0633 \u0635\u0648\u0631\u0629 PNG \u0623\u0648 JPG", 415);
+    if (!isPng && !isJpg)
+      return bad("\u0627\u0644\u0645\u0644\u0641 \u0644\u064A\u0633 \u0635\u0648\u0631\u0629 PNG \u0623\u0648 JPG", 415);
     await env.KV.put(`avatar:${user.id}`, buf, { metadata: { type: isPng ? "image/png" : "image/jpeg" } });
     const url2 = `/api/avatar/${user.id}`;
     await env.DB.prepare("UPDATE users SET avatar_url=? WHERE id=?").bind(url2, user.id).run();
@@ -3779,17 +3983,23 @@ async function route(req, env, exec, url) {
   }
   if (match = p.match(/^\/api\/avatar\/([\w-]+)$/)) {
     const v = await env.KV.getWithMetadata(`avatar:${match[1]}`, "arrayBuffer");
-    if (!v.value) return new Response("not found", { status: 404 });
+    if (!v.value)
+      return new Response("not found", { status: 404 });
     return new Response(v.value, { headers: { "content-type": v.metadata?.type || "image/png", "cache-control": "public, max-age=300" } });
   }
-  if (p === "/api/sanawi" && m === "GET") return getSanawi(req, env, user, url);
-  if (p === "/api/sanawi/start" && m === "POST") return startSanawi(req, env, user, url);
-  if (p === "/api/sanawi/read" && m === "POST") return readSanawi(req, env, user, url);
-  if (p === "/api/kahf" && m === "GET") return json(Object.assign({ ok: true }, await kahfState(env, user, url.searchParams.get("d"))));
+  if (p === "/api/sanawi" && m === "GET")
+    return getSanawi(req, env, user, url);
+  if (p === "/api/sanawi/start" && m === "POST")
+    return startSanawi(req, env, user, url);
+  if (p === "/api/sanawi/read" && m === "POST")
+    return readSanawi(req, env, user, url);
+  if (p === "/api/kahf" && m === "GET")
+    return json(Object.assign({ ok: true }, await kahfState(env, user, url.searchParams.get("d"))));
   if (p === "/api/kahf/read" && m === "POST") {
     const kToday = todayStrLocal(KAHF.tz);
     const kKey = kahfKeyFor(kToday);
-    if (!kKey) return bad("\u064A\u0641\u062A\u062D \u0627\u0644\u062E\u0645\u064A\u0633 \u0648\u0627\u0644\u062C\u0645\u0639\u0629 \u0641\u0642\u0637", 403);
+    if (!kKey)
+      return bad("\u064A\u0641\u062A\u062D \u0627\u0644\u062E\u0645\u064A\u0633 \u0648\u0627\u0644\u062C\u0645\u0639\u0629 \u0641\u0642\u0637", 403);
     try {
       await env.DB.prepare("INSERT OR IGNORE INTO kahf_reads (user_id,friday_date,read_date,created_at) VALUES (?,?,?,?)").bind(user.id, kKey, kToday, nowIso()).run();
     } catch (e) {
@@ -3798,30 +4008,73 @@ async function route(req, env, exec, url) {
     }
     return json(Object.assign({ ok: true }, await kahfState(env, user, url.searchParams.get("d"))));
   }
-  if (p === "/api/baqara" && m === "GET") return getBaqara(req, env, user, url);
-  if (p === "/api/baqara/complete" && m === "POST") return completeBaqara(req, env, user, url);
-  if (p === "/api/baqara/answer" && m === "POST") return answerBaqara(req, env, user, url);
-  if (p === "/api/baqara/reminders" && m === "PUT") return putBaqaraReminder(req, env, user, url);
-  if (p === "/api/baqara/test-push" && m === "POST") return testBaqaraPush(req, env, user);
-  if (p === "/api/khatma" && m === "GET") return getKhatma(req, env, user, url);
-  if (p === "/api/khatma" && m === "POST") return createKhatma(req, env, user);
-  if ((match = p.match(/^\/api\/days\/([\w-]+)\/complete$/)) && m === "POST") return completeDay(req, env, user, match[1], url);
-  if ((match = p.match(/^\/api\/days\/([\w-]+)\/undo$/)) && m === "POST") return undoDay(req, env, user, match[1], url);
-  if ((match = p.match(/^\/api\/days\/([\w-]+)\/skip$/)) && m === "POST") return setDayStatus(req, env, user, match[1], url, "skipped");
+  if (p === "/api/kahf/salawat" && m === "GET") {
+    try {
+      const row = await env.DB.prepare("SELECT n FROM kahf_salawat WHERE user_id=?").bind(user.id).first();
+      return json({ ok: true, n: row && row.n ? Number(row.n) : 0 });
+    } catch (e) {
+      return json({ ok: true, n: 0 });
+    }
+  }
+  if (p === "/api/kahf/salawat" && m === "POST") {
+    const sb = await body(req) || {};
+    try {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS kahf_salawat (user_id TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, updated_at TEXT)").run();
+      let target = null;
+      if (sb.reset === true)
+        target = 0;
+      else if (typeof sb.n === "number")
+        target = Math.max(0, Math.min(1e7, Math.floor(sb.n)));
+      else
+        target = Math.max(1, Math.min(1e3, Number(sb.add) || 1));
+      await env.DB.prepare("INSERT INTO kahf_salawat (user_id,n,updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET n=excluded.n, updated_at=excluded.updated_at").bind(user.id, target, nowIso()).run();
+      const row = await env.DB.prepare("SELECT n FROM kahf_salawat WHERE user_id=?").bind(user.id).first();
+      return json({ ok: true, n: row && row.n ? Number(row.n) : 0 });
+    } catch (e) {
+      console.error("salawat failed", e && e.message);
+      return bad("\u062A\u0639\u0630\u0631 \u0627\u0644\u062D\u0641\u0638", 500);
+    }
+  }
+  if (p === "/api/baqara" && m === "GET")
+    return getBaqara(req, env, user, url);
+  if (p === "/api/baqara/complete" && m === "POST")
+    return completeBaqara(req, env, user, url);
+  if (p === "/api/baqara/answer" && m === "POST")
+    return answerBaqara(req, env, user, url);
+  if (p === "/api/baqara/reminders" && m === "PUT")
+    return putBaqaraReminder(req, env, user, url);
+  if (p === "/api/baqara/test-push" && m === "POST")
+    return testBaqaraPush(req, env, user);
+  if (p === "/api/khatma" && m === "GET")
+    return getKhatma(req, env, user, url);
+  if (p === "/api/khatma" && m === "POST")
+    return createKhatma(req, env, user);
+  if ((match = p.match(/^\/api\/days\/([\w-]+)\/complete$/)) && m === "POST")
+    return completeDay(req, env, user, match[1], url);
+  if ((match = p.match(/^\/api\/days\/([\w-]+)\/undo$/)) && m === "POST")
+    return undoDay(req, env, user, match[1], url);
+  if ((match = p.match(/^\/api\/days\/([\w-]+)\/skip$/)) && m === "POST")
+    return setDayStatus(req, env, user, match[1], url, "skipped");
   if ((match = p.match(/^\/api\/days\/([\w-]+)\/achievement$/)) && m === "GET") {
     const row = await env.DB.prepare("SELECT id FROM achievements WHERE day_id=? AND user_id=? AND revoked=0 ORDER BY created_at DESC LIMIT 1").bind(match[1], user.id).first();
-    if (!row) return bad("\u0644\u0627 \u064A\u0648\u062C\u062F \u0625\u0646\u062C\u0627\u0632 \u0644\u0647\u0630\u0627 \u0627\u0644\u064A\u0648\u0645 \u0628\u0639\u062F", 404);
+    if (!row)
+      return bad("\u0644\u0627 \u064A\u0648\u062C\u062F \u0625\u0646\u062C\u0627\u0632 \u0644\u0647\u0630\u0627 \u0627\u0644\u064A\u0648\u0645 \u0628\u0639\u062F", 404);
     return json({ ok: true, id: row.id });
   }
-  if ((match = p.match(/^\/api\/days\/([\w-]+)\/unskip$/)) && m === "POST") return setDayStatus(req, env, user, match[1], url, "pending");
+  if ((match = p.match(/^\/api\/days\/([\w-]+)\/unskip$/)) && m === "POST")
+    return setDayStatus(req, env, user, match[1], url, "pending");
   if ((match = p.match(/^\/api\/achievements\/([\w-]+)\/card$/)) && m === "POST") {
     const ach = await env.DB.prepare("SELECT * FROM achievements WHERE id=? AND user_id=?").bind(match[1], user.id).first();
-    if (!ach) return bad("\u0627\u0644\u0625\u0646\u062C\u0627\u0632 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F", 404);
+    if (!ach)
+      return bad("\u0627\u0644\u0625\u0646\u062C\u0627\u0632 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F", 404);
     const buf = await req.arrayBuffer();
-    if (buf.byteLength < 1e3) return bad("\u0627\u0644\u0635\u0648\u0631\u0629 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D\u0629", 415);
-    if (buf.byteLength > 15e5) return bad("\u0627\u0644\u0635\u0648\u0631\u0629 \u0643\u0628\u064A\u0631\u0629 \u062C\u062F\u064B\u0627", 413);
+    if (buf.byteLength < 1e3)
+      return bad("\u0627\u0644\u0635\u0648\u0631\u0629 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D\u0629", 415);
+    if (buf.byteLength > 15e5)
+      return bad("\u0627\u0644\u0635\u0648\u0631\u0629 \u0643\u0628\u064A\u0631\u0629 \u062C\u062F\u064B\u0627", 413);
     const head = new Uint8Array(buf.slice(0, 8));
-    if (!(head[0] === 137 && head[1] === 80 && head[2] === 78 && head[3] === 71)) return bad("\u0627\u0644\u0635\u0648\u0631\u0629 \u064A\u062C\u0628 \u0623\u0646 \u062A\u0643\u0648\u0646 PNG", 415);
+    if (!(head[0] === 137 && head[1] === 80 && head[2] === 78 && head[3] === 71))
+      return bad("\u0627\u0644\u0635\u0648\u0631\u0629 \u064A\u062C\u0628 \u0623\u0646 \u062A\u0643\u0648\u0646 PNG", 415);
     await env.KV.put(`card:${ach.id}`, buf, { metadata: { type: "image/png" } });
     await env.DB.prepare("UPDATE achievements SET card_key=? WHERE id=?").bind(`card:${ach.id}`, ach.id).run();
     const day = ach.day_id ? await env.DB.prepare("SELECT * FROM khatma_days WHERE id=?").bind(ach.day_id).first() : null;
@@ -3837,7 +4090,8 @@ async function route(req, env, exec, url) {
   }
   if ((match = p.match(/^\/api\/achievements\/([\w-]+)\/notify$/)) && m === "POST") {
     const ach = await env.DB.prepare("SELECT * FROM achievements WHERE id=? AND user_id=?").bind(match[1], user.id).first();
-    if (!ach || !ach.day_id) return bad("\u0627\u0644\u0625\u0646\u062C\u0627\u0632 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F", 404);
+    if (!ach || !ach.day_id)
+      return bad("\u0627\u0644\u0625\u0646\u062C\u0627\u0632 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F", 404);
     const day = await env.DB.prepare("SELECT * FROM khatma_days WHERE id=?").bind(ach.day_id).first();
     const khatma = await env.DB.prepare("SELECT * FROM khatmas WHERE id=?").bind(ach.khatma_id).first();
     const nums = await achievementNumbers(env, user.id, khatma, day);
@@ -3849,9 +4103,11 @@ async function route(req, env, exec, url) {
     const dayId = String(b.day_id || "");
     const mushaf = b.mushaf === "madinah" ? "madinah" : b.mushaf === "short" ? "short" : null;
     const page = parseInt(b.page, 10);
-    if (!dayId || !mushaf || !(page >= 1 && page <= 604)) return bad("\u0637\u0644\u0628 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D", 400);
+    if (!dayId || !mushaf || !(page >= 1 && page <= 604))
+      return bad("\u0637\u0644\u0628 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D", 400);
     const day = await env.DB.prepare("SELECT d.id FROM khatma_days d JOIN khatmas k ON k.id=d.khatma_id WHERE d.id=? AND k.user_id=?").bind(dayId, user.id).first();
-    if (!day) return bad("\u063A\u064A\u0631 \u0645\u0635\u0631\u062D", 403);
+    if (!day)
+      return bad("\u063A\u064A\u0631 \u0645\u0635\u0631\u062D", 403);
     await env.DB.prepare("INSERT INTO reading_positions (user_id,day_id,mushaf,page,updated_at) VALUES (?,?,?,?,?) ON CONFLICT(user_id,day_id,mushaf) DO UPDATE SET page=excluded.page, updated_at=excluded.updated_at").bind(user.id, dayId, mushaf, page, nowIso()).run();
     return json({ ok: true, page, mushaf });
   }
@@ -3881,11 +4137,13 @@ async function route(req, env, exec, url) {
     const row = await env.DB.prepare("SELECT * FROM reminders WHERE user_id=?").bind(user.id).first();
     return json({ ok: true, reminders: row });
   }
-  if (p === "/api/push/key" && m === "GET") return json({ ok: true, key: vapidPublicKey(env) });
+  if (p === "/api/push/key" && m === "GET")
+    return json({ ok: true, key: vapidPublicKey(env) });
   if (p === "/api/push/subscribe" && m === "POST") {
     const b = await body(req) || {};
     const sub = b.subscription || b;
-    if (!sub || !sub.endpoint || !sub.keys?.p256dh || !sub.keys?.auth) return bad("\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u063A\u064A\u0631 \u0645\u0643\u062A\u0645\u0644\u0629");
+    if (!sub || !sub.endpoint || !sub.keys?.p256dh || !sub.keys?.auth)
+      return bad("\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u063A\u064A\u0631 \u0645\u0643\u062A\u0645\u0644\u0629");
     await env.DB.prepare(
       "INSERT INTO push_subs (id,user_id,endpoint,p256dh,auth,created_at) VALUES (?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id, p256dh=excluded.p256dh, auth=excluded.auth"
     ).bind(uid(), user.id, sub.endpoint, sub.keys.p256dh, sub.keys.auth, nowIso()).run();
@@ -3893,7 +4151,8 @@ async function route(req, env, exec, url) {
   }
   if (p === "/api/push/test" && m === "POST") {
     const { results: subs } = await env.DB.prepare("SELECT * FROM push_subs WHERE user_id=?").bind(user.id).all();
-    if (!subs.length) return bad("\u0644\u0627 \u064A\u0648\u062C\u062F \u0627\u0634\u062A\u0631\u0627\u0643 \u0625\u0634\u0639\u0627\u0631\u0627\u062A \u0645\u0633\u062C\u0644", 404);
+    if (!subs.length)
+      return bad("\u0644\u0627 \u064A\u0648\u062C\u062F \u0627\u0634\u062A\u0631\u0627\u0643 \u0625\u0634\u0639\u0627\u0631\u0627\u062A \u0645\u0633\u062C\u0644", 404);
     const results = [];
     for (const s of subs) {
       let r;
@@ -3910,7 +4169,8 @@ async function route(req, env, exec, url) {
     return json({ ok: true, results });
   }
   if (p.startsWith("/api/admin/")) {
-    if (user.role !== "admin") return bad("\u0647\u0630\u0647 \u0627\u0644\u0635\u0641\u062D\u0629 \u0644\u0644\u0645\u062F\u064A\u0631 \u0641\u0642\u0637", 403);
+    if (user.role !== "admin")
+      return bad("\u0647\u0630\u0647 \u0627\u0644\u0635\u0641\u062D\u0629 \u0644\u0644\u0645\u062F\u064A\u0631 \u0641\u0642\u0637", 403);
     if (p === "/api/admin/overview" && m === "GET") {
       const q = /* @__PURE__ */ __name222(async (sql, ...args) => await env.DB.prepare(sql).bind(...args).first() || {}, "q");
       const users = await q("SELECT COUNT(*) AS n FROM users");
@@ -3947,7 +4207,8 @@ async function route(req, env, exec, url) {
     if ((match = p.match(/^\/api\/admin\/users\/([\w-]+)\/status$/)) && m === "POST") {
       const b = await body(req) || {};
       const status = b.status === "disabled" ? "disabled" : "active";
-      if (match[1] === user.id) return bad("\u0644\u0627 \u064A\u0645\u0643\u0646\u0643 \u0625\u064A\u0642\u0627\u0641 \u062D\u0633\u0627\u0628\u0643", 400);
+      if (match[1] === user.id)
+        return bad("\u0644\u0627 \u064A\u0645\u0643\u0646\u0643 \u0625\u064A\u0642\u0627\u0641 \u062D\u0633\u0627\u0628\u0643", 400);
       await env.DB.prepare("UPDATE users SET status=? WHERE id=?").bind(status, match[1]).run();
       return json({ ok: true, status });
     }
@@ -3987,17 +4248,22 @@ async function route(req, env, exec, url) {
       const b = await body(req) || {};
       if (Array.isArray(b.encouragements)) {
         const list = b.encouragements.map((s) => String(s).trim()).filter(Boolean).slice(0, 40);
-        if (!list.length) return bad("\u0644\u0627\u0632\u0645 \u0631\u0633\u0627\u0644\u0629 \u062A\u0634\u062C\u064A\u0639 \u0648\u0627\u062D\u062F\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644");
+        if (!list.length)
+          return bad("\u0644\u0627\u0632\u0645 \u0631\u0633\u0627\u0644\u0629 \u062A\u0634\u062C\u064A\u0639 \u0648\u0627\u062D\u062F\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644");
         await setSetting(env, "encouragements", list);
       }
-      if (b.telegram_group_id !== void 0) await setSetting(env, "telegram_group_id", String(b.telegram_group_id || "").trim() || null);
+      if (b.telegram_group_id !== void 0)
+        await setSetting(env, "telegram_group_id", String(b.telegram_group_id || "").trim() || null);
       if (b.daily_reminder_time !== void 0) {
         const t = String(b.daily_reminder_time || "").trim();
-        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) return bad("\u0648\u0642\u062A \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u060C \u0627\u0643\u062A\u0628\u0647 HH:MM", 400);
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))
+          return bad("\u0648\u0642\u062A \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u060C \u0627\u0643\u062A\u0628\u0647 HH:MM", 400);
         await setSetting(env, "daily_reminder_time", t);
       }
-      if (b.daily_reminder_enabled !== void 0) await setSetting(env, "daily_reminder_enabled", !!b.daily_reminder_enabled);
-      if (b.reminder_default_time) await setSetting(env, "reminder_default_time", String(b.reminder_default_time));
+      if (b.daily_reminder_enabled !== void 0)
+        await setSetting(env, "daily_reminder_enabled", !!b.daily_reminder_enabled);
+      if (b.reminder_default_time)
+        await setSetting(env, "reminder_default_time", String(b.reminder_default_time));
       return json({ ok: true });
     }
     if (p === "/api/admin/telegram/groups" && m === "GET") {
@@ -4010,8 +4276,10 @@ async function route(req, env, exec, url) {
     }
     if (p === "/api/admin/telegram/groups" && m === "PUT") {
       const b = await body(req) || {};
-      if (b.men !== void 0) await setSetting(env, "telegram_group_men", String(b.men || "").trim() || null);
-      if (b.women !== void 0) await setSetting(env, "telegram_group_women", String(b.women || "").trim() || null);
+      if (b.men !== void 0)
+        await setSetting(env, "telegram_group_men", String(b.men || "").trim() || null);
+      if (b.women !== void 0)
+        await setSetting(env, "telegram_group_women", String(b.women || "").trim() || null);
       return json({ ok: true, mapping: { men: await setting(env, "telegram_group_men", null), women: await setting(env, "telegram_group_women", null) } });
     }
     if (p === "/api/admin/card-routing" && m === "GET") {
@@ -4022,7 +4290,8 @@ async function route(req, env, exec, url) {
       } catch (e) {
       }
       const titles = {};
-      for (const g of groups) titles[String(g.chat_id)] = g;
+      for (const g of groups)
+        titles[String(g.chat_id)] = g;
       const { results } = await env.DB.prepare(
         "SELECT a.id, a.kind, a.created_at, a.cert_sent_at, u.id AS user_id, u.name, u.gender, u.role FROM achievements a JOIN users u ON u.id=a.user_id WHERE a.revoked=0 ORDER BY a.created_at DESC LIMIT 25"
       ).all();
@@ -4047,25 +4316,30 @@ async function route(req, env, exec, url) {
     if (p === "/api/admin/telegram/test" && m === "POST") {
       const b2 = await body(req) || {};
       const chatId = await telegramTarget(env, String(b2.gender || "").trim());
-      if (!chatId) return bad("\u0644\u0645 \u064A\u062A\u0645 \u0636\u0628\u0637 \u0645\u0639\u0631\u0651\u0641 \u0645\u062C\u0645\u0648\u0639\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u062C\u0646\u0633 \u0628\u0639\u062F", 400);
+      if (!chatId)
+        return bad("\u0644\u0645 \u064A\u062A\u0645 \u0636\u0628\u0637 \u0645\u0639\u0631\u0651\u0641 \u0645\u062C\u0645\u0648\u0639\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u062C\u0646\u0633 \u0628\u0639\u062F", 400);
       const res = await sendMessage(env, chatId, "\u2705 \u0631\u0633\u0627\u0644\u0629 \u0627\u062E\u062A\u0628\u0627\u0631 \u0645\u0646 \u062E\u062A\u0645\u062A\u064A \u0627\u0644\u0634\u0647\u0631\u064A\u0629");
       return json({ ok: !!res.ok, result: res });
     }
     if (p === "/api/admin/telegram/detect" && m === "POST") {
-      if (!hasToken(env)) return bad("\u0627\u0644\u062A\u0648\u0643\u0646 \u063A\u064A\u0631 \u0645\u0636\u0628\u0648\u0637 \u0639\u0644\u0649 \u0627\u0644\u062E\u0627\u062F\u0645", 400);
+      if (!hasToken(env))
+        return bad("\u0627\u0644\u062A\u0648\u0643\u0646 \u063A\u064A\u0631 \u0645\u0636\u0628\u0648\u0637 \u0639\u0644\u0649 \u0627\u0644\u062E\u0627\u062F\u0645", 400);
       const updates = await getUpdates(env);
       const chats = /* @__PURE__ */ new Map();
       for (const u of updates.result || []) {
         const c = u.message?.chat;
-        if (c && (c.type === "group" || c.type === "supergroup")) chats.set(String(c.id), c.title || "");
+        if (c && (c.type === "group" || c.type === "supergroup"))
+          chats.set(String(c.id), c.title || "");
       }
       return json({ ok: true, chats: [...chats].map(([id, title]) => ({ id, title })) });
     }
     if (p === "/api/admin/telegram/webhook" && m === "POST") {
-      if (!hasToken(env)) return bad("\u0627\u0644\u062A\u0648\u0643\u0646 \u063A\u064A\u0631 \u0645\u0636\u0628\u0648\u0637", 400);
+      if (!hasToken(env))
+        return bad("\u0627\u0644\u062A\u0648\u0643\u0646 \u063A\u064A\u0631 \u0645\u0636\u0628\u0648\u0637", 400);
       const res = await setWebhook(env, `${url.origin}/api/telegram/webhook`, env.TELEGRAM_WEBHOOK_SECRET || "");
       const me = await getMe(env);
-      if (me.ok && me.result?.username) await setSetting(env, "bot_username", me.result.username);
+      if (me.ok && me.result?.username)
+        await setSetting(env, "bot_username", me.result.username);
       return json({ ok: !!res.ok, result: res });
     }
   }
@@ -4085,14 +4359,16 @@ var SEC_HEADERS = {
 var CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'; object-src 'none'";
 function harden(res, url) {
   const h = new Headers(res.headers);
-  for (const k in SEC_HEADERS) h.set(k, SEC_HEADERS[k]);
+  for (const k in SEC_HEADERS)
+    h.set(k, SEC_HEADERS[k]);
   const ct = h.get("content-type") || "";
   const isHtml = ct.indexOf("text/html") >= 0;
   if (url.pathname.startsWith("/api/")) {
     h.set("cache-control", "no-store, no-cache, must-revalidate");
     return new Response(res.body, { status: res.status, headers: h });
   }
-  if (isHtml && url.pathname !== "/cards.html") h.set("content-security-policy", CSP);
+  if (isHtml && url.pathname !== "/cards.html")
+    h.set("content-security-policy", CSP);
   if (isHtml) {
     h.set("cache-control", "no-store, no-cache, must-revalidate");
   } else if (!h.has("cache-control")) {
@@ -4109,7 +4385,8 @@ __name222(harden, "harden");
 function corsHeaders(request, env) {
   const allowed = String(env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
   const origin = request.headers.get("Origin") || "";
-  if (!origin || !allowed.includes(origin)) return null;
+  if (!origin || !allowed.includes(origin))
+    return null;
   return {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Credentials": "true",
@@ -4124,9 +4401,11 @@ __name2(corsHeaders, "corsHeaders");
 __name22(corsHeaders, "corsHeaders");
 __name222(corsHeaders, "corsHeaders");
 function withCors(res, cors) {
-  if (!cors) return res;
+  if (!cors)
+    return res;
   const h = new Headers(res.headers);
-  for (const k in cors) h.set(k, cors[k]);
+  for (const k in cors)
+    h.set(k, cors[k]);
   return new Response(res.body, { status: res.status, headers: h });
 }
 __name(withCors, "withCors");
@@ -4146,8 +4425,10 @@ function kahfWeekday(dateStr) {
 __name(kahfWeekday, "kahfWeekday");
 function kahfKeyFor(dateStr) {
   const wd = kahfWeekday(dateStr);
-  if (wd === 4) return kahfAddDays(dateStr, 1);
-  if (wd === 5) return dateStr;
+  if (wd === 4)
+    return kahfAddDays(dateStr, 1);
+  if (wd === 5)
+    return dateStr;
   return null;
 }
 __name(kahfKeyFor, "kahfKeyFor");
@@ -4164,9 +4445,12 @@ async function kahfState(env, user, overrideDate) {
   }
   let streak = 0, prev = null;
   for (const row of rows) {
-    if (!prev) streak = 1;
-    else if (Math.round((Date.parse(prev + "T00:00:00Z") - Date.parse(row.friday_date + "T00:00:00Z")) / 864e5) === 7) streak += 1;
-    else break;
+    if (!prev)
+      streak = 1;
+    else if (Math.round((Date.parse(prev + "T00:00:00Z") - Date.parse(row.friday_date + "T00:00:00Z")) / 864e5) === 7)
+      streak += 1;
+    else
+      break;
     prev = row.friday_date;
   }
   const doneThisWeek = !!(key && rows.some(function(r) {
@@ -4197,24 +4481,27 @@ var index_default = {
     const url = new URL(request.url);
     CROSS_SITE = String(env.CROSS_SITE || "") === "1";
     const cors = corsHeaders(request, env);
-    if (cors && request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (cors && request.method === "OPTIONS")
+      return new Response(null, { status: 204, headers: cors });
     if (url.pathname === "/api/kahf.js" || url.pathname === "/api/kahf.css" || url.pathname === "/api/kahf-duas.json" || url.pathname === "/kahf.js" || url.pathname === "/kahf.css" || url.pathname === "/data/kahf-duas.json") {
       const isJs = url.pathname.endsWith("kahf.js");
       const isCss = url.pathname.endsWith("kahf.css");
       const kvKey = isJs ? "kahf:js" : isCss ? "kahf:css" : "kahf:duas";
       const body2 = await env.KV.get(kvKey);
-      if (!body2) return new Response("Not found", { status: 404 });
+      if (!body2)
+        return new Response("Not found", { status: 404 });
       const ct = isJs ? "application/javascript; charset=utf-8" : isCss ? "text/css; charset=utf-8" : "application/json; charset=utf-8";
       return new Response(body2, { headers: { "content-type": ct, "cache-control": "no-cache", "access-control-allow-origin": "*" } });
     }
     if (!url.pathname.startsWith("/api/")) {
-      if (!env.ASSETS) return new Response("Not found", { status: 404 });
+      if (!env.ASSETS)
+        return new Response("Not found", { status: 404 });
       const assetRes = await env.ASSETS.fetch(request);
       const isNav = request.method === "GET" && (url.pathname === "/" || url.pathname === "/app" || url.pathname === "/index.html") && String(request.headers.get("accept") || "").indexOf("text/html") >= 0;
       if (isNav) {
         try {
           const html = await assetRes.text();
-          const inject = '<link rel="stylesheet" href="/api/kahf.css?v=8"><script src="/api/kahf.js?v=8" defer><\/script>';
+          const inject = '<link rel="stylesheet" href="/api/kahf.css?v=30"><script src="/api/kahf.js?v=30" defer><\/script>';
           const out = html.indexOf("</body>") >= 0 ? html.replace("</body>", inject + "</body>") : html + inject;
           const h = new Headers(assetRes.headers);
           h.delete("content-length");
@@ -4231,7 +4518,8 @@ var index_default = {
     try {
       const apiRes = await route(request, env, exec, url);
       try {
-        if (apiRes && apiRes.status < 500) exec.waitUntil(maybeFlushCards(env));
+        if (apiRes && apiRes.status < 500)
+          exec.waitUntil(maybeFlushCards(env));
       } catch (e) {
       }
       return withCors(harden(apiRes, url), cors);
