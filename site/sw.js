@@ -1,5 +1,5 @@
 /* ختمتي الشهرية — Service Worker */
-const VER = 'kh-175';
+const VER = 'kh-202';
 const CORE = [
   '/manifest.webmanifest',
   '/icon-192.png',
@@ -96,7 +96,7 @@ self.addEventListener('fetch', (event) => {
 
 /* ---------- الإشعارات ---------- */
 self.addEventListener('push', (event) => {
-  let data = { title: 'ختمتي الشهرية', body: 'تذكير بوردك اليومي', url: '/app' };
+  let data = { title: 'ختمتي الشهرية', body: 'لا تنس قراءة وردك اليومي من القرآن', url: '/app' };
   try { if (event.data) data = Object.assign(data, event.data.json()); } catch (e) { /* keep defaults */ }
   const opts = {
     body: data.body,
