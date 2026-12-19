@@ -1,0 +1,128 @@
+/* الكهف يوم الجمعة — تنسيق موحّد: خلفيات صلبة، شبكة واحدة، بلا شفافية */
+/* ===== كارت الكهف في الرئيسية ===== */
+.khbar.is-locked{opacity:.55;filter:saturate(.7)}
+.kh-cellwrap{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.kh-cellwrap .khbar{width:100%;height:100%}
+.kh-main{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-width:0}
+.kh-note{display:block;color:#8a97a4;background:none;border:0;padding:0;font-size:.72rem;line-height:1.6;text-align:center}
+.kh-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#e7eff8;color:#12508a;flex:0 0 auto}
+@media(min-width:721px){.hcards{grid-auto-rows:1fr}}
+
+/* ===== الشاشات الكاملة: صفحة الكهف، الأدعية، المسار، القارئ ===== */
+.kh-ov{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:2147483000;background:#f4f7fb;display:flex;flex-direction:column;overflow:hidden;margin:0;padding:0;overscroll-behavior:contain}
+.kh-ov-top{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));background:#0b3a63;color:#ffffff}
+.kh-ov-top b{font-size:1rem;font-weight:800;line-height:1.4}
+.kh-top-n{margin-inline-start:2px;font-size:.75rem;font-weight:700;color:#ffffff;background:#17527f;padding:4px 10px;border-radius:8px;white-space:nowrap}
+.kh-x,.kh-back{margin-inline-start:auto;background:#17527f;border:0;color:#ffffff;width:40px;height:40px;border-radius:12px;font-size:1.1rem;line-height:1;cursor:pointer;flex:0 0 auto;display:grid;place-items:center;font-family:inherit}
+.kh-back{margin-inline-start:0;margin-inline-end:2px}
+.kh-shell{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#f4f7fb;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.kh-wrap{width:100%;max-width:680px;margin:0 auto}
+
+/* الأرقام */
+.kh-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kh-num{background:#ffffff;border:1px solid #dde6f0;border-radius:14px;padding:14px 8px;text-align:center}
+.kh-num b{display:block;font-size:1.3rem;color:#0b2f52;font-weight:800}
+.kh-num span{display:block;margin-top:4px;font-size:.78rem;color:#5f7286}
+.kh-p-note{margin:10px 0 0;color:#4a5d70;font-size:.84rem;line-height:1.8;text-align:center}
+
+/* الحالة وفضل السورة */
+.kh-status{margin:14px 0 0;text-align:center;font-weight:800;color:#7a5f0d;background:#fdf3d8;border:1px solid #e6cf95;border-radius:12px;padding:11px 12px;font-size:.9rem;line-height:1.7}
+.kh-status.is-done{color:#14663a;background:#e8f7ee;border-color:#b9dfc8}
+.kh-virtue{margin:14px 0 0;background:#ffffff;border:1px solid #dde6f0;border-radius:14px;padding:14px;text-align:center}
+.kh-v-text{margin:0;color:#0b2f52;font-size:.95rem;line-height:2}
+.kh-v-src{margin:8px 0 0;color:#6a7c90;font-size:.75rem;line-height:1.7}
+.kh-last{margin:12px 0 0;color:#4a5d70;font-size:.82rem;line-height:1.9;text-align:center}
+.kh-last b{color:#0b2f52}
+
+/* الأزرار: عمود واحد بنفس العرض */
+.kh-acts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.kh-acts .btn{width:100%;min-height:50px;border-radius:14px;font-weight:800;font-size:1rem}
+
+/* الأقسام والخطوات */
+.kh-sec{margin-top:18px}
+.kh-h3{margin:0 2px 8px;font-size:.92rem;font-weight:800;color:#0b3a63}
+.kh-steps{display:flex;flex-direction:column;gap:8px}
+.kh-trow{display:flex;align-items:flex-start;gap:10px;background:#ffffff;border:1px solid #dde6f0;border-radius:14px;padding:12px}
+.kh-tnum{width:28px;height:28px;border-radius:9px;background:#e7eff8;color:#12508a;display:grid;place-items:center;font-weight:800;font-size:.82rem;flex:0 0 auto}
+.kh-tmain{display:flex;flex-direction:column;min-width:0}
+.kh-tmain b{color:#12293f;font-size:.9rem;line-height:1.6;font-weight:800}
+.kh-tmain small{color:#6a7c90;font-size:.78rem;line-height:1.7;margin-top:2px}
+
+/* الأدعية */
+.kh-dhead{margin:0 0 12px;color:#4a5d70;font-size:.84rem;line-height:1.8;text-align:center}
+.kh-duas{display:flex;flex-direction:column;gap:10px}
+.kh-dua{background:#ffffff;border:1px solid #dde6f0;border-radius:16px;padding:14px}
+.kh-dua-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.kh-dua-n{width:28px;height:28px;border-radius:9px;background:#e7eff8;color:#12508a;display:grid;place-items:center;font-weight:800;font-size:.8rem;flex:0 0 auto}
+.kh-copy{margin-inline-start:auto;min-height:36px;padding:0 16px;border-radius:10px;border:1px solid #cfdceb;background:#f4f8fc;color:#12508a;font-family:inherit;font-weight:800;font-size:.82rem;cursor:pointer}
+.kh-copy:active{background:#12508a;color:#ffffff}
+.kh-dua p{margin:0;line-height:2.2;color:#12293f;font-size:1rem}
+.kh-src{margin-top:8px;color:#6a7c90;font-size:.78rem;line-height:1.7}
+
+/* المسار */
+.kh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kh-cell{background:#ffffff;border:1px solid #dde6f0;border-radius:12px;padding:10px 8px;text-align:center}
+.kh-cell span{display:block;color:#6a7c90;font-size:.74rem;margin-bottom:4px}
+.kh-cell b{color:#0b3a63;font-size:1rem;font-weight:800}
+.kh-cell.is-gold{background:#fdf7e8;border-color:#e6cf95}
+.kh-cell.is-gold b{color:#8a6a1f}
+.kh-cap{margin:8px 0 0;color:#6a7c90;font-size:.78rem;line-height:1.8;text-align:center}
+.kh-tlist,.kh-loglist{display:flex;flex-direction:column;gap:8px}
+.kh-logrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffffff;border:1px solid #dde6f0;border-radius:14px;padding:10px 12px;font-size:.84rem;color:#5a6b7d}
+.kh-logrow b{color:#12293f;font-weight:700}
+
+/* القارئ */
+.kh-ov-read{background:#f4f7fb;overflow-y:auto;display:block}
+.kh-stage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0b1c2c;touch-action:pan-y}
+.kh-img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#ffffff;border-radius:6px}
+.kh-nav{position:absolute;top:0;bottom:0;width:30%;border:0;background:transparent;cursor:pointer;z-index:2}
+.kh-nav.kh-prev{right:0}
+.kh-nav.kh-next{left:0}
+.kh-ov-bot{flex:0 0 auto;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:#0f2537;display:flex;flex-direction:column;gap:8px}
+.kh-pg{color:#c6d6e6;font-size:.84rem;text-align:center}
+.kh-done-btn{min-height:48px;border:0;border-radius:14px;background:#d9b36a;color:#3a2a05;font-weight:800;font-family:inherit;font-size:1rem;cursor:pointer}
+.kh-done-btn[disabled]{opacity:.55}
+.kh-load{color:#c6d6e6;font-size:.9rem}
+.kh-read-foot{margin-top:14px;display:flex;justify-content:center}
+.kh-read-foot .btn{min-height:50px;padding:0 28px;border-radius:14px;font-weight:800}
+.kh-wird{width:100%;max-width:680px;margin:0 auto}
+
+/* ===== الأدعية: بحث وتبويبات وأبواب ===== */
+.kh-dbar{flex:0 0 auto;background:#ffffff;border-bottom:1px solid #dde6f0;padding:10px 14px}
+.kh-dsearch{width:100%;min-height:44px;border-radius:12px;border:1px solid #cfdceb;background:#f4f8fc;padding:0 14px;font-family:inherit;font-size:.95rem;color:#12293f}
+.kh-dsearch:focus{outline:2px solid #12508a;outline-offset:1px}
+.kh-dtabs{flex:0 0 auto;display:flex;gap:5px;padding:10px 12px;background:#ffffff;border-bottom:1px solid #dde6f0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kh-dtab{flex:0 0 auto;min-height:36px;padding:0 9px;border-radius:11px;border:1px solid #cfdceb;background:#f4f8fc;color:#12508a;font-family:inherit;font-weight:800;font-size:.78rem;cursor:pointer;white-space:nowrap}
+.kh-dtab i{font-style:normal;opacity:.7;margin-inline-start:4px}
+.kh-dtab.on{background:#12508a;border-color:#12508a;color:#ffffff}
+.kh-dtab.on i{opacity:.9}
+.kh-chap{margin:18px 2px 10px;font-size:.95rem;font-weight:800;color:#0b3a63;padding-inline-start:10px;border-inline-start:4px solid #12508a;line-height:1.6}
+.kh-dua-txt{margin:0;line-height:2.2;color:#12293f;font-size:1rem}
+.kh-dua-q{font-family:var(--font-quran,'Noto Naskh Arabic','Amiri',serif);line-height:2.6;font-size:1.1rem;color:#0f3d2e}
+.kh-dua-ref{margin-top:8px;color:#12508a;font-size:.78rem;font-weight:700;line-height:1.7}
+.kh-dua-note{margin-top:8px;color:#4f6070;font-size:.78rem;line-height:1.9;background:#f4f8fc;border:1px dashed #d7e3f0;border-radius:10px;padding:8px 10px}
+.kh-dua-note b{color:#0b3a63}
+.kh-dua-bk{font-size:.72rem;color:#7a8a99;font-weight:700;margin-bottom:6px}
+
+/* ===== صفحة الكهف بنفس هوية صفحة البقرة ===== */
+.kh-pagebar{flex:0 0 auto;display:flex;align-items:center;gap:10px;background:#ffffff;border-bottom:1px solid #dde6f0;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+.kh-back2{width:40px;height:40px;border-radius:12px;border:1px solid #cfdceb;background:#f4f8fc;color:#12508a;font-size:1.1rem;line-height:1;display:grid;place-items:center;cursor:pointer;font-family:inherit;flex:0 0 auto}
+.kh-pagebar-t{font-weight:800;color:#0b3a63;font-size:1rem}
+.kh-ov-page .kh-shell{padding:0}
+.kh-ov-page .bq-wrap{padding-bottom:40px}
+.kh-arrow{margin-inline-start:auto;color:#9fb2c4;font-size:1.4rem;line-height:1}
+
+/* عدّاد الصلاة على النبي */
+.kh-sal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.kh-sal-cell{background:#f4f8fc;border:1px solid #dde6f0;border-radius:14px;padding:10px 8px;text-align:center}
+.kh-sal-cell span{display:block;font-size:.68rem;color:#6a7c90;margin-bottom:4px}
+.kh-sal-cell b{display:block;font-size:1.15rem;font-weight:800;color:#0b3a63;line-height:1.2}
+.kh-sal-cell.is-gold{background:#fdf7e8;border-color:#e6cf95}
+.kh-sal-cell.is-gold b{color:#8a6a1f}
+.kh-sal-btn{width:100%;min-height:56px;border:0;border-radius:18px;padding:14px 12px;font-family:inherit;font-size:1rem;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,#123a78,#1d5aa6);box-shadow:0 14px 28px -18px rgba(11,35,80,.95);cursor:pointer;line-height:1.5}
+.kh-sal-btn:active{transform:scale(.99)}
+.kh-sal-had{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:#f7fafe;border:1px dashed #d7e3f0}
+.kh-sal-had p{margin:0;font-size:.78rem;line-height:1.95;color:#4f6070}
+.kh-sal-had cite{display:block;margin-top:6px;font-size:.7rem;color:#12508a;font-style:normal;font-weight:700}
+.kh-sal-reset{margin-top:10px;width:100%;min-height:40px;border-radius:12px;border:1px solid #cfdceb;background:#fff;color:#6a7c90;font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
