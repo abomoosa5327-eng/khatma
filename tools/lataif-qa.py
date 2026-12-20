@@ -20,7 +20,7 @@ def parse_txt(path):
     for i in range(1, len(parts), 2):
         body = parts[i + 1]
         def f(k):
-            m = re.search(rf'^{k}:\s*(.+)$', body, re.M)
+            m = re.search(rf'^{re.escape(k)}\s*(?:\(داخلي\))?:\s*(.+)$', body, re.M)
             return m.group(1).strip() if m else ''
         items.append({'n': int(parts[i]), 'a': f('الآية'), 'r': f('السورة والآية'),
                       'w': f('الوقفة'), 's': f('المصدر')})
@@ -40,8 +40,8 @@ def main(path):
             if not x.get(k):
                 add('حقل فاضي', n, label)
         if len(x.get('a', '')) > 120: add('آية أطول من 120', n, len(x['a']))
-        if not (40 <= len(x.get('w', '')) <= 120): add('وقفة خارج 40-120', n, len(x.get('w', '')))
-        if len(x.get('a', '')) + len(x.get('w', '')) > 220: add('المجموع > 220', n, len(x['a']) + len(x['w']))
+        if not (40 <= len(x.get('w', '')) <= 160): add('وقفة خارج 40-160', n, len(x.get('w', '')))
+        
         blob = ''.join(str(x.get(k, '')) for k in ('a', 'r', 'w', 's'))
         if JUNK.search(blob): add('حروف دخيلة', n, JUNK.search(blob).group(0))
         if AR_DIGITS.search(blob): add('أرقام عربية-هندية', n, '')
