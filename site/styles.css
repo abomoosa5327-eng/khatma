@@ -1311,15 +1311,15 @@ body{background-image:
 .lat-ayah{margin:0 auto;max-width:34em;font-family:'Amiri Quran','Amiri',serif;font-size:1.02rem;line-height:1.98;
   color:#0a3560;text-align:center;overflow-wrap:break-word}
 .lat-ref{margin:3px 0 0;text-align:center;font-size:.68rem;font-weight:800;color:#9a7718;letter-spacing:.2px}
-.lat-waq{margin:6px 0 0;padding:6px 8px 6px 9px;border-radius:11px;border:1px solid rgba(176,140,64,.22);
+.lat-waq{margin:6px 0 0;padding:5px 8px 5px 9px;border-radius:11px;border:1px solid rgba(176,140,64,.22);
   border-inline-start:3px solid #c9a25c;background:rgba(250,246,236,.85);min-height:66px}
 .lat-waq-k{display:inline-block;margin-bottom:2px;font-size:.6rem;font-weight:800;color:#8a6a1f;letter-spacing:.3px}
-.lat-waq-t{margin:0;max-width:62ch;font-size:.77rem;line-height:1.72;color:#12304f;font-weight:600;overflow-wrap:break-word}
+.lat-waq-t{margin:0;max-width:62ch;font-family:'Alexandria','Cairo',sans-serif;font-size:.76rem;line-height:1.6;color:#0e2a46;font-weight:600;overflow-wrap:break-word}
 .lat-src{margin:5px 0 0;font-size:.6rem;color:#8294a6;font-weight:700;letter-spacing:.1px}
 @media(min-width:760px){.lat-card{padding:16px 18px 14px}.lat-ayah{font-size:1.22rem;line-height:2.3}
-  .lat-waq{max-width:70ch;margin-inline:auto;padding:9px 12px}.lat-waq-t{font-size:.86rem;line-height:1.95;max-width:none}
+  .lat-waq{max-width:70ch;margin-inline:auto;padding:9px 12px}.lat-waq-t{font-size:.84rem;line-height:1.8;max-width:none}
   .lat-src{max-width:70ch;margin-inline:auto}.lat-badge{font-size:.66rem}.lat-spin{width:30px;height:30px}}
-@media(max-width:380px){.lat-card{padding:11px 11px 10px}.lat-ayah{font-size:1rem;line-height:2.05}.lat-waq-t{font-size:.77rem;line-height:1.8}}
+@media(max-width:380px){.lat-card{padding:11px 11px 10px}.lat-ayah{font-size:1rem;line-height:2.05}.lat-waq-t{font-size:.74rem;line-height:1.66}}
 /* بطاقة التحفيز أعلى السجلات */
 .motiv-card{position:relative;margin-bottom:12px;padding:16px 16px 14px;background:linear-gradient(135deg,#0e3a6b,#124a86);color:#fff;border:0;overflow:hidden}
 .motiv-q{position:absolute;inset-inline-start:14px;top:2px;font-size:2.4rem;line-height:1;color:rgba(242,214,143,.28)}
