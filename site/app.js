@@ -1614,12 +1614,10 @@ function latFill(i) {
   const a = document.getElementById('latAyah');
   const r = document.getElementById('latRef');
   const w = document.getElementById('latW');
-  const s = document.getElementById('latS');
   if (!a || !w) return false;
   a.textContent = latClean(it.a);
   if (r) r.textContent = it.r || '';
   w.textContent = latClean(it.w);
-  if (s) s.textContent = it.s ? 'المصدر: ' + latClean(it.s) : '';
   return true;
 }
 function latShow(animate) {
@@ -1648,7 +1646,6 @@ function latCardHTML() {
     + '<p class="lat-ayah" id="latAyah"></p>'
     + '<p class="lat-ref" id="latRef"></p>'
     + '<div class="lat-waq"><span class="lat-waq-k">الوقفة</span><p class="lat-waq-t" id="latW"></p></div>'
-    + '<p class="lat-src" id="latS"></p>'
     + '</div>'
     + '</section>';
 }
