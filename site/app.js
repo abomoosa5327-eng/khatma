@@ -1595,6 +1595,19 @@ function latPickIndex() {
   try { localStorage.setItem(LAT_KEY, String(i)); } catch (e) { /* ignore */ }
   return i;
 }
+function latClean(t) {
+  let x = String(t || '');
+  x = x.replace(/\*/g, ' ');
+  x = x.replace(/\s+-\s+/g, '، ');
+  x = x.replace(/^\s*-\s+/, '');
+  x = x.replace(/[\u061F\u061B]?\s*\(\s*\)/g, '');
+  x = x.replace(/\[\s*\]/g, '');
+  x = x.replace(/\s*«\s*»\s*/g, ' ');
+  x = x.replace(/\s{2,}/g, ' ');
+  x = x.replace(/\s+([،؛:.!؟])/g, '$1');
+  x = x.replace(/،\s*،/g, '،');
+  return x.trim();
+}
 function latFill(i) {
   if (!LAT.items || i < 0) return false;
   const it = LAT.items[i];
@@ -1603,10 +1616,10 @@ function latFill(i) {
   const w = document.getElementById('latW');
   const s = document.getElementById('latS');
   if (!a || !w) return false;
-  a.textContent = it.a || '';
+  a.textContent = latClean(it.a);
   if (r) r.textContent = it.r || '';
-  w.textContent = it.w || '';
-  if (s) s.textContent = it.s ? 'المصدر: ' + it.s : '';
+  w.textContent = latClean(it.w);
+  if (s) s.textContent = it.s ? 'المصدر: ' + latClean(it.s) : '';
   return true;
 }
 function latShow(animate) {
