@@ -17,10 +17,10 @@ html:not(.kh-ready) #view{animation:khReveal 0s 5s forwards}
   --shadow:0 10px 30px rgba(11,61,107,.08); --shadow-lg:0 22px 60px rgba(11,61,107,.14);
   --grad:linear-gradient(135deg,#0b2350 0%,#123a78 40%,#2f7fd1 100%);
   --grad-soft:linear-gradient(135deg,rgba(18,58,120,.07),rgba(74,163,224,.09));
-  --font-ui:'Cairo',system-ui,'Segoe UI',sans-serif;
-  --font-display:'Cairo',system-ui,sans-serif;
-  --font-kufi:'Cairo',system-ui,sans-serif;
-  --font-quran:'Noto Naskh Arabic','Amiri',serif;
+  --font-ui:'PD','Cairo',system-ui,'Segoe UI',sans-serif;
+  --font-display:'PD','Cairo',system-ui,sans-serif;
+  --font-kufi:'PD','Cairo',system-ui,sans-serif;
+  --font-quran:'PD','Noto Naskh Arabic','Amiri',serif;
 }
 *{box-sizing:border-box}
 :root{ --sp-1:6px; --sp-2:10px; --sp-3:14px; --sp-4:20px; --sp-5:26px; --sp-6:34px; }
@@ -1314,7 +1314,7 @@ body{background-image:
 .lat-waq{margin:6px 0 0;padding:5px 8px 5px 9px;border-radius:11px;border:1px solid rgba(176,140,64,.22);
   border-inline-start:3px solid #c9a25c;background:rgba(250,246,236,.85);min-height:66px}
 .lat-waq-k{display:inline-block;margin-bottom:2px;font-size:.6rem;font-weight:800;color:#8a6a1f;letter-spacing:.3px}
-.lat-waq-t{margin:0;max-width:62ch;font-family:'Alexandria','Cairo',sans-serif;font-size:.76rem;line-height:1.6;color:#0e2a46;font-weight:600;overflow-wrap:break-word}
+.lat-waq-t{margin:0;max-width:62ch;font-family:'PD','Alexandria','Cairo',sans-serif;font-size:.76rem;line-height:1.6;color:#0e2a46;font-weight:600;overflow-wrap:break-word}
 @media(min-width:760px){.lat-card{padding:16px 18px 14px}.lat-ayah{font-size:1.22rem;line-height:2.3}
   .lat-waq{max-width:70ch;margin-inline:auto;padding:9px 12px}.lat-waq-t{font-size:.84rem;line-height:1.8;max-width:none}
   .lat-badge{font-size:.66rem}.lat-spin{width:30px;height:30px}}

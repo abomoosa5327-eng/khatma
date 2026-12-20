@@ -32,7 +32,7 @@
     } catch (e) {}
     var d = document.createElement('div');
     d.textContent = msg;
-    d.style.cssText = 'position:fixed;inset-inline:16px;bottom:26px;z-index:10001;background:' + (bad ? '#8c2f2f' : '#0b3a63') + ';color:#fff;padding:14px 16px;border-radius:14px;font:700 .95rem/1.6 Cairo,system-ui,sans-serif;text-align:center;box-shadow:0 18px 40px -22px rgba(0,0,0,.6)';
+    d.style.cssText = 'position:fixed;inset-inline:16px;bottom:26px;z-index:10001;background:' + (bad ? '#8c2f2f' : '#0b3a63') + ';color:#fff;padding:14px 16px;border-radius:14px;font:700 .95rem/1.6 'PD',Cairo,system-ui,sans-serif;text-align:center;box-shadow:0 18px 40px -22px rgba(0,0,0,.6)';
     document.body.appendChild(d);
     setTimeout(function () { d.remove(); }, 3200);
   }
