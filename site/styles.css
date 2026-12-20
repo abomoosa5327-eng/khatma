@@ -1274,8 +1274,8 @@ body{background-image:
 
 /* بطاقة التحفيز أعلى السجلات */
 .motiv-card{position:relative;margin-bottom:12px;padding:16px 16px 14px;background:linear-gradient(135deg,#0e3a6b,#124a86);color:#fff;border:0;overflow:hidden}
-.motiv-q{position:absolute;inset-inline-start:12px;top:4px;font-size:2.6rem;line-height:1;color:rgba(242,214,143,.35)}
-.motiv-t{margin:0;font-size:.95rem;line-height:2;font-weight:700;color:#fff}
+.motiv-q{position:absolute;inset-inline-start:14px;top:2px;font-size:2.4rem;line-height:1;color:rgba(242,214,143,.28)}
+.motiv-t{margin:0;padding-top:16px;font-size:.95rem;line-height:2;font-weight:700;color:#fff}
 .motiv-s{display:block;margin-top:8px;font-size:.74rem;color:#f2d68f;font-weight:700}
 /* الأرقام الكبيرة */
 .hx-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}

@@ -28,18 +28,38 @@ const routes = { '/api/me': me, '/api/khatma': khatma, '/api/history': history, 
 const browser = await chromium.launch();
 for (const w of [360, 390]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 2, locale: 'ar', isMobile: true, hasTouch: true });
+  await ctx.route('**/sw.js', (r) => r.fulfill({ status: 404, body: '' }));
   await ctx.route('**/api/**', (route) => {
     const p = new URL(route.request().url()).pathname;
     const body = routes[p];
     route.fulfill({ status: body ? 200 : 200, contentType: 'application/json', body: JSON.stringify(body || { ok: true }) });
   });
+  const appSrc = fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const mm = appSrc.match(/const MOTIVATION = \[([\s\S]*?)\n\];/);
+  const arr = eval('[' + mm[1] + ']');
+  let longest = 0; arr.forEach((x,i) => { if (x.length > arr[longest].length) longest = i; });
+  const forced = (longest + 0.5) / arr.length;
+  await ctx.addInitScript(`Math.random = function(){ return ${forced}; }; try{ localStorage.setItem('kh_motiv_last',''); }catch(e){}`);
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', e => errs.push('PAGEERR ' + String(e.stack || e).slice(0, 300)));
   page.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text().slice(0,200) + ' @' + JSON.stringify(m.location())); });
   await page.goto('http://localhost:8765/index.html#/history', { waitUntil: 'networkidle' });
   await page.waitForTimeout(2200);
-  const info = await page.evaluate(() => ({ cards: document.querySelectorAll('.hx-card').length, big: document.querySelectorAll('.hx-big-c').length, motiv: document.querySelectorAll('.motiv-card').length, h: document.body.scrollHeight, txt: (document.querySelector('#view')||{}).innerText ? document.querySelector('#view').innerText.slice(0,120) : '' }));
+  const info = await page.evaluate(() => {
+    const t = document.querySelector('.motiv-t');
+    const c = document.querySelector('.motiv-card');
+    return {
+      cards: document.querySelectorAll('.hx-card').length,
+      big: document.querySelectorAll('.hx-big-c').length,
+      motiv: document.querySelectorAll('.motiv-card').length,
+      motivLen: t ? t.textContent.length : 0,
+      motivH: c ? Math.round(c.getBoundingClientRect().height) : 0,
+      clipped: t ? (t.scrollHeight > t.clientHeight + 1) : null,
+      textW: t ? Math.round(t.getBoundingClientRect().width) : 0,
+      h: document.body.scrollHeight
+    };
+  });
   await page.screenshot({ path: `/downloads/history-${w}.png`, fullPage: true });
   console.log(w, JSON.stringify(info)); errs.slice(0,2).forEach(e => console.log('ERR:', e));
   await ctx.close();
