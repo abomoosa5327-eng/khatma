@@ -1569,26 +1569,98 @@ function qNext(force) {
   try { localStorage.setItem(Q_KEY, JSON.stringify({ i: i, t: Date.now() })); } catch (e) { /* ignore */ }
   return i;
 }
-function quoteCardHTML() {
-  return '<section class="q-card" id="qCard" aria-label="من كلام النبي ﷺ وأقوال السلف">'
-    + '<span class="q-orn" aria-hidden="true"><svg viewBox="0 0 54 10"><path d="M2 5h16M36 5h16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><path d="M27 1.7 30.3 5 27 8.3 23.7 5z" fill="currentColor"/></svg></span>'
-    + '<p class="q-txt" id="qTxt">' + esc(QUOTES[qNext(true)]) + '</p>'
-    + '</section>';
+/* ===== لطائف وتدبرات قرآنية: كارت الرئيسية ===== */
+const LAT_KEY = 'kh_lat_last';
+const LAT_HINT_KEY = 'kh_lat_hint_v1';
+const LAT_PERIOD = 2 * 60 * 1000;
+const LAT_DATA_URL = '/data/lataif.json';
+let LAT = { items: null, loading: null, timer: null, busy: false };
+function latLoad() {
+  if (LAT.items) return Promise.resolve(LAT.items);
+  if (LAT.loading) return LAT.loading;
+  LAT.loading = fetch(LAT_DATA_URL, { cache: 'force-cache' })
+    .then((r) => r.json())
+    .then((d) => { LAT.items = Array.isArray(d) ? d : []; return LAT.items; })
+    .catch(() => { LAT.items = LAT.items || []; return LAT.items; })
+    .finally(() => { LAT.loading = null; });
+  return LAT.loading;
 }
-function qPaint() {
-  const el = document.getElementById('qTxt');
-  if (!el) return false;
-  const next = QUOTES[qNext(false)];
-  if (el.textContent !== next) el.textContent = next;
+function latPickIndex() {
+  const n = LAT.items ? LAT.items.length : 0;
+  if (!n) return -1;
+  let last = -1;
+  try { last = Number(localStorage.getItem(LAT_KEY)); } catch (e) { last = -1; }
+  let i = Math.floor(Math.random() * n);
+  if (n > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
+  try { localStorage.setItem(LAT_KEY, String(i)); } catch (e) { /* ignore */ }
+  return i;
+}
+function latFill(i) {
+  if (!LAT.items || i < 0) return false;
+  const it = LAT.items[i];
+  const a = document.getElementById('latAyah');
+  const r = document.getElementById('latRef');
+  const w = document.getElementById('latW');
+  const s = document.getElementById('latS');
+  if (!a || !w) return false;
+  a.textContent = it.a || '';
+  if (r) r.textContent = it.r || '';
+  w.textContent = it.w || '';
+  if (s) s.textContent = it.s ? 'المصدر: ' + it.s : '';
   return true;
 }
-function qBind() {
-  if (window.__qT) { clearInterval(window.__qT); window.__qT = null; }
-  if (!document.getElementById('qTxt')) return;
-  qPaint();
-  window.__qT = setInterval(() => {
-    if (!qPaint()) { clearInterval(window.__qT); window.__qT = null; }
-  }, 60000);
+function latShow(animate) {
+  const card = document.getElementById('latCard');
+  if (!card || !LAT.items || !LAT.items.length) return false;
+  if (LAT.busy) return false;
+  const i = latPickIndex();
+  if (i < 0) return false;
+  const spin = card.querySelector('.lat-spin');
+  if (!animate) { latFill(i); return true; }
+  LAT.busy = true;
+  card.classList.add('is-out');
+  if (spin) { spin.classList.remove('is-spin'); void spin.offsetWidth; spin.classList.add('is-spin'); }
+  setTimeout(() => {
+    latFill(i);
+    card.classList.remove('is-out');
+    setTimeout(() => { LAT.busy = false; }, 260);
+  }, 220);
+  return true;
+}
+function latCardHTML() {
+  return '<section class="lat-card" id="latCard" role="button" tabindex="0" aria-label="لطائف وتدبرات قرآنية — اضغط لغيرها">'
+    + '<span class="lat-badge">لطائف وتدبرات</span>'
+    + '<span class="lat-spin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+    + '<span class="lat-hand" id="latHand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0 0V4.5a1.5 1.5 0 0 1 3 0V10m0 0V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1.2a5 5 0 0 1-3.9-1.9L6 15.5a1.6 1.6 0 0 1 2.4-2.1L9 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+    + '<div class="lat-in">'
+    + '<p class="lat-ayah" id="latAyah"></p>'
+    + '<p class="lat-ref" id="latRef"></p>'
+    + '<div class="lat-waq"><span class="lat-waq-k">الوقفة</span><p class="lat-waq-t" id="latW"></p></div>'
+    + '<p class="lat-src" id="latS"></p>'
+    + '</div>'
+    + '<span class="lat-orn" aria-hidden="true"><svg viewBox="0 0 54 10"><path d="M2 5h16M36 5h16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><path d="M27 1.7 30.3 5 27 8.3 23.7 5z" fill="currentColor"/></svg></span>'
+    + '</section>';
+}
+function latBind() {
+  if (LAT.timer) { clearInterval(LAT.timer); LAT.timer = null; }
+  const card = document.getElementById('latCard');
+  if (!card) return;
+  const change = (animate) => { latShow(animate); };
+  card.addEventListener('click', () => change(true));
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); change(true); } });
+  latLoad().then(() => { latShow(false); });
+  LAT.timer = setInterval(() => {
+    if (!document.getElementById('latCard')) { clearInterval(LAT.timer); LAT.timer = null; return; }
+    change(true);
+  }, LAT_PERIOD);
+  let first = false;
+  try { first = !localStorage.getItem(LAT_HINT_KEY); } catch (e) { first = false; }
+  const hand = document.getElementById('latHand');
+  if (first && hand) {
+    hand.classList.add('is-on');
+    try { localStorage.setItem(LAT_HINT_KEY, '1'); } catch (e) { /* ignore */ }
+    setTimeout(() => { hand.classList.remove('is-on'); }, 4200);
+  }
 }
 
 /* ---------------------- عدّاد رمضان (أسفل لوحة الرئيسية) ---------------------- */
@@ -1695,7 +1767,7 @@ VIEWS['/app'] = async (view) => {
     view.innerHTML = `
       ${genderPromptHTML()}
       ${updatePillHTML()}
-      ${quoteCardHTML()}
+      ${latCardHTML()}
       <div class="card card-hero" style="margin-bottom:18px">
         <h1 style="font-size:1.7rem">أهلًا ${esc(S.me.name.split(' ')[0])}</h1>
     
@@ -1709,7 +1781,7 @@ VIEWS['/app'] = async (view) => {
     };
     bindGenderPrompt(view);
     upBind();
-    qBind();
+    latBind();
     return;
   }
 
@@ -1723,7 +1795,7 @@ VIEWS['/app'] = async (view) => {
   view.innerHTML = `
     ${genderPromptHTML()}
     ${updatePillHTML()}
-    ${quoteCardHTML()}
+    ${latCardHTML()}
     <div style="text-align:center;margin:2px 0 16px">
       <div style="font-size:1.35rem;font-weight:800;color:var(--blue-900);line-height:1.5">${esc(hijriTop)}</div>
       <div class="muted" style="font-size:.88rem">${esc(khatmaOrdinal(today) ? ('الختمة ' + khatmaOrdinal(today) + ' لعام ' + ar(k.hijri_year) + 'هـ') : ('ختمة ' + monthLabel(k)))}</div>
@@ -1816,7 +1888,7 @@ VIEWS['/app'] = async (view) => {
   bindDayActions(view);
   rmBind();
   upBind();
-  qBind();
+  latBind();
 };
 
 /* ------------------------------ الورد اليومي (مصحف) ------------------------------ */
