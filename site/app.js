@@ -2096,7 +2096,35 @@ VIEWS['/table'] = async (view) => {
 };
 
 /* --------------------------------- history --------------------------------- */
+/* جُمل التحفيز في أعلى السجلات.
+   تُضاف هنا فقط من قايمة حسام: نص واحد لكل عنصر.
+   الصيغة: { t: 'الجملة أو الحديث', s: 'المصدر (اختياري)' } أو نص مجرد.
+   ممنوع إضافة أي جملة من عندنا. لو المصفوفة فاضية، الكارت مش بيظهر. */
+const MOTIVATION = [
+];
+function motivPick() {
+  if (!MOTIVATION.length) return null;
+  let last = '';
+  try { last = localStorage.getItem('kh_motiv_last') || ''; } catch (e) { last = ''; }
+  let idx = Math.floor(Math.random() * MOTIVATION.length);
+  if (MOTIVATION.length > 1) {
+    let guard = 0;
+    while (String(idx) === last && guard++ < 20) idx = Math.floor(Math.random() * MOTIVATION.length);
+  }
+  try { localStorage.setItem('kh_motiv_last', String(idx)); } catch (e) { /* ignore */ }
+  const m = MOTIVATION[idx];
+  return (m && typeof m === 'object') ? m : { t: String(m || '') };
+}
+function motivCard() {
+  const m = motivPick();
+  if (!m || !m.t) return '';
+  return '<div class="card motiv-card"><span class="motiv-q" aria-hidden="true">&#10077;</span>'
+    + '<p class="motiv-t">' + esc(m.t) + '</p>'
+    + (m.s ? '<span class="motiv-s">' + esc(m.s) + '</span>' : '') + '</div>';
+}
+
 VIEWS['/history'] = async (view) => {
+  if (!S.data) { try { S.data = await api('/khatma?tz=' + encodeURIComponent(tzGuess())); } catch (e) { S.data = null; } }
   const r = await api('/history');
   const cards = r.achievements.filter(a => a.kind === 'daily');
   const certs = r.achievements.filter(a => a.kind === 'khatma');
@@ -2144,39 +2172,87 @@ VIEWS['/history'] = async (view) => {
     : streak >= 2 ? 'واظبتَ على وردك أيامًا متتالية، فاستمر.'
     : doneN > 0 ? 'بدأتَ الطريق وسجّلتَ أولى خطواتك، فواصل.'
     : 'ابدأ اليوم، فكل صفحة تقرؤها تقرّبك من ختمتك.';
-  const sc = (k, v, sub) => `<div class="rc"><span class="rc-k">${k}</span><strong class="rc-v">${v}</strong>${sub ? `<span class="rc-s">${sub}</span>` : ''}</div>`;
-  const summary = `
-    <div class="card card-hero rec-hero" style="margin-bottom:16px">
-      <span class="chip">إنجازك حتى الآن</span>
-      <p class="rec-cheer">${cheer}</p>
-      <div class="rec-bars">
-        <div class="rec-bar"><div class="rb-t"><span>الختمة الشهرية</span><b>${ar(pctM)}%</b></div><div class="hbar"><i style="width:${Math.min(100, pctM)}%"></i></div></div>
-        <div class="rec-bar"><div class="rb-t"><span>الختمة السنوية</span><b>${snOn ? ar(pctA) + '%' : 'لم تبدأ'}</b></div><div class="hbar"><i style="width:${pctA}%"></i></div></div>
-      </div>
-    </div>
-    <div class="rec-grid">
-      ${sc('حروف قرأتها', countWord(allLetters, 'letter', fmtInt))}
-      ${sc('حسنات بإذن الله', countWord(allLetters * AJR.mult, 'hasana', fmtInt))}
-      ${sc('أجزاء أتممتها', countWord(allJuz, 'juz', ar))}
-      ${sc('سور أتممتها', countWord(allSur, 'surah', ar))}
-      ${sc('صفحات قرأتها', countWord(allPages, 'page', ar))}
-      ${sc('ختمات القرآن', countWord(nK, 'khatma', ar))}
-      ${sc('أيام متتالية', countWord(streak, 'day', ar))}
-      ${sc('أيام فاتتني', countWord(missedN, 'day', ar), 'في الختمة الحالية')}
-      ${sc('وقفات تدبرية', snOn ? fmtInt(snRead) : '0')}
-      ${sc('أيام السنوية', snOn ? countWord(snDone, 'day', ar) : '0', snOn ? 'من ' + ar(snTot) : '')}
-    </div>`;
+  /* ===== السجلات الشاملة: كل عدّاد في التطبيق من بيانات المستخدم المخزّنة ===== */
+  let khS = null; try { khS = await api('/kahf'); } catch (e) { khS = null; }
+  let salS = null; try { salS = await api('/kahf/salawat'); } catch (e) { salS = null; }
+  let bqS = null; try { bqS = await bqLoad(); } catch (e) { bqS = null; }
+  const bqLtr = Number((BQ.letters && BQ.letters.letters) || 25864);
+  const bqMul = Number((BQ.letters && BQ.letters.multiplier) || 10);
+  const khReads = khS ? Number(khS.total || 0) : 0;
+  const khLtr = khS ? Number(khS.letters || 0) : 0;
+  const khPer = khS ? (Number(khS.hasanat || 0) || khLtr * 10) : 0;
+  const khH = khReads * khPer;
+  const bqReads = bqS ? Number(bqS.total || 0) : 0;
+  const bqH = bqReads * bqLtr * bqMul;
+  const wirdH = curLetters * AJR.mult;
+  const allH = khH + bqH + wirdH;
+  const salN = salS ? Number(salS.n || 0) : 0;
+  const bqMissed = (bqS && bqS.miss && Number(bqS.miss.count)) || 0;
+  const khStreak = khS ? Number(khS.streak || 0) : 0;
+  const khatmaDays = (S.data && S.data.khatma && S.data.khatma.days_count) || 30;
+  const hxCard = (ic, k, v, sub) => '<div class="hx-card"><span class="hx-ic" aria-hidden="true">' + ic + '</span><span class="hx-k">' + k + '</span><b class="hx-v">' + v + '</b>' + (sub ? '<span class="hx-s">' + sub + '</span>' : '') + '</div>';
+  const hxSec = (t, sub, body) => '<section class="hx-sec"><div class="hx-sh"><h2 class="hx-h">' + t + '</h2>' + (sub ? '<span class="hx-ss">' + sub + '</span>' : '') + '</div><div class="hx-grid">' + body + '</div></section>';
+  const I = {
+    book: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/></svg>',
+    moon: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8L12 3Z"/></svg>',
+    layers: '<svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+    flame: '<svg viewBox="0 0 24 24"><path d="M12 3s5 4.5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3 1-6 1-7.5Z"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>',
+    page: '<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>',
+    award: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-2.5 5 2.5-1.5-7"/></svg>'
+  };
+  const heroHtml = [
+    '<div class="card card-hero rec-hero hx-hero">',
+    '<span class="chip">إنجازك حتى الآن</span>',
+    '<p class="rec-cheer">' + cheer + '</p>',
+    '<div class="rec-bars">',
+    '<div class="rec-bar"><div class="rb-t"><span>الختمة الشهرية</span><b>' + ar(pctM) + '%</b></div><div class="hbar"><i style="width:' + Math.min(100, pctM) + '%"></i></div></div>',
+    '<div class="rec-bar"><div class="rb-t"><span>الختمة التدبرية</span><b>' + (snOn ? ar(pctA) + '%' : 'لم تبدأ') + '</b></div><div class="hbar"><i style="width:' + pctA + '%"></i></div></div>',
+    '</div></div>'
+  ].join('');
+  const secReads = hxSec('قراءاتك', 'من سجلّك الفعلي', [
+    hxCard(I.book, 'مرات قراءة سورة البقرة', countWord(bqReads, 'time', fmtInt), bqS && bqS.streak ? 'سلسلة ' + countWord(bqS.streak, 'day', fmtInt) : 'ورد البقرة اليومي'),
+    hxCard(I.moon, 'قراءات سورة الكهف', countWord(khReads, 'time', fmtInt), khStreak ? 'سلسلة ' + countWord(khStreak, 'friday', fmtInt) : 'جُمَع الكهف'),
+    hxCard(I.star, 'الصلاة على النبي ﷺ', countWord(salN, 'time', fmtInt), salN ? 'صلاة الله عليك ' + fmtInt(salN * 10) : 'لم تُصلِّ بعد'),
+    hxCard(I.calendar, 'أيام قرأت فيها', countWord(doneN, 'day', fmtInt), 'من ' + fmtInt(khatmaDays) + ' يومًا')
+  ].join(''));
+  const secMonthly = hxSec('الختمة الشهرية', 'وردك اليومي', [
+    hxCard(I.award, 'ختمات شهرية أتممتها', countWord(nK, 'khatma', fmtInt), nK ? 'ما شاء الله' : 'لم تُتمّ ختمة بعد'),
+    hxCard(I.layers, 'أجزاء قرأتها', countWord(allJuz, 'juz', fmtInt), 'في ' + countWord(nK, 'khatma', fmtInt)),
+    hxCard(I.check, 'أيام أتممتها', countWord(doneN, 'day', fmtInt), 'في الختمة الحالية'),
+    hxCard(I.calendar, 'أيام فاتتك', countWord(missedN, 'day', fmtInt), bqMissed ? 'و' + fmtInt(bqMissed) + ' في ورد البقرة' : 'في الختمة الحالية'),
+    hxCard(I.flame, 'أيام متتالية', countWord(streak, 'day', fmtInt), 'على وردك')
+  ].join(''));
+  const secHasanat = hxSec('حسناتك', 'الحسنة بعشر أمثالها', [
+    hxCard(I.moon, 'من الكهف', countWord(khH, 'hasana', fmtInt), khReads ? fmtInt(khReads) + ' × ' + fmtInt(khPer) : 'لا قراءات بعد'),
+    hxCard(I.book, 'من ورد البقرة', countWord(bqH, 'hasana', fmtInt), bqReads ? fmtInt(bqReads) + ' × ' + fmtInt(bqLtr * bqMul) : 'لا قراءات بعد'),
+    hxCard(I.page, 'من الجزء اليومي', countWord(wirdH, 'hasana', fmtInt), 'عن ' + countWord(curLetters, 'letter', fmtInt)),
+    hxCard(I.sparkle, 'المجموع الكلي', countWord(allH, 'hasana', fmtInt), 'بإذن الله وكرمه')
+  ].join(''));
+  const secSanawi = hxSec('الختمة التدبرية', 'رحلتك السنوية', [
+    hxCard(I.sparkle, 'وصلتَ إلى اليوم', snOn ? fmtInt(snDone) + ' من ' + fmtInt(snTot) : 'لم تبدأ', snOn ? ar(pctA) + '% من الختمة' : 'ابدأها من صفحة الختمة السنوية'),
+    hxCard(I.book, 'وقفات تدبرية', snOn ? fmtInt(snRead) : '0', 'آيات تدبرتها'),
+    hxCard(I.page, 'صفحات قرأتها', countWord(allPages, 'page', fmtInt), 'في ' + countWord(nK, 'khatma', fmtInt)),
+    hxCard(I.check, 'سور أتممتها', countWord(allSur, 'surah', fmtInt), 'حروف: ' + countWord(allLetters, 'letter', fmtInt))
+  ].join(''));
+  const secAwards = hxSec('إنجازاتك', 'بطاقات وشهادات', [
+    hxCard(I.award, 'بطاقات إنجاز', countWord(cards.length, 'card', fmtInt), 'بطاقة يومية'),
+    hxCard(I.star, 'شهادات ختمة', countWord(certs.length, 'cert', fmtInt), 'شهادة إتمام')
+  ].join(''));
+  const bigHtml = '<div class="hx-big">'
+    + '<div class="hx-big-c is-gold"><span>حسناتك بإذن الله</span><b>' + fmtInt(allH) + '</b><i>حسنة</i></div>'
+    + '<div class="hx-big-c"><span>أجزاء قرأتها</span><b>' + fmtInt(allJuz) + '</b><i>جزءًا</i></div>'
+    + '</div>';
+  const summary = motivCard() + bigHtml + heroHtml + secReads + secMonthly + secHasanat + secSanawi + secAwards;
   view.innerHTML = `
     <div style="margin-bottom:14px">
       <h1 style="margin:0">السجلات</h1>
       <p class="muted" style="margin:0">كل ختمة أتممتها، وكل بطاقة إنجاز سجّلتها</p>
     </div>
     ${summary}
-    <div class="grid g3" style="margin-bottom:16px">
-      <div class="stat"><div class="k">ختمات مكتملة</div><div class="v">${ar(r.khatmas.length)}</div></div>
-      <div class="stat"><div class="k">بطاقات إنجاز</div><div class="v">${ar(cards.length)}</div></div>
-      <div class="stat"><div class="k">أيام في ختمات مكتملة</div><div class="v">${ar(totalDays)}</div></div>
-    </div>
     <div class="card">
       <h3 style="margin:0 0 10px">بطاقات الإنجاز</h3>
       ${r.khatmas.map(k => `
@@ -3064,7 +3140,11 @@ const COUNT_FORMS = {
   khatma: { one: 'ختمة واحدة', two: 'ختمتان', few: 'ختمات', many: 'ختمة' },
   letter: { one: 'حرف واحد',   two: 'حرفان',  few: 'حروف',  many: 'حرفًا' },
   hasana: { one: 'حسنة واحدة', two: 'حسنتان', few: 'حسنات', many: 'حسنة' },
-  surah:  { one: 'سورة واحدة', two: 'سورتان', few: 'سور',   many: 'سورة' }
+  surah:  { one: 'سورة واحدة', two: 'سورتان', few: 'سور',   many: 'سورة' },
+  time:   { one: 'مرة واحدة',  two: 'مرتان',  few: 'مرات',  many: 'مرة' },
+  friday: { one: 'جمعة واحدة', two: 'جمعتان', few: 'جُمَع',  many: 'جمعة' },
+  card:   { one: 'بطاقة واحدة',two: 'بطاقتان',few: 'بطاقات',many: 'بطاقة' },
+  cert:   { one: 'شهادة واحدة',two: 'شهادتان',few: 'شهادات',many: 'شهادة' }
 };
 function countWord(n, kind, fmt) {
   const d = Math.abs(Math.round(Number(n) || 0));
