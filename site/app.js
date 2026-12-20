@@ -1642,16 +1642,14 @@ function latShow(animate) {
 }
 function latCardHTML() {
   return '<section class="lat-card" id="latCard" role="button" tabindex="0" aria-label="لطائف وتدبرات قرآنية — اضغط لغيرها">'
-    + '<span class="lat-badge">لطائف وتدبرات</span>'
-    + '<span class="lat-spin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
-    + '<span class="lat-hand" id="latHand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0 0V4.5a1.5 1.5 0 0 1 3 0V10m0 0V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1.2a5 5 0 0 1-3.9-1.9L6 15.5a1.6 1.6 0 0 1 2.4-2.1L9 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+    + '<div class="lat-top"><span class="lat-badge">لطائف وتدبرات</span>'
+    + '<span class="lat-spin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>'
     + '<div class="lat-in">'
     + '<p class="lat-ayah" id="latAyah"></p>'
     + '<p class="lat-ref" id="latRef"></p>'
     + '<div class="lat-waq"><span class="lat-waq-k">الوقفة</span><p class="lat-waq-t" id="latW"></p></div>'
     + '<p class="lat-src" id="latS"></p>'
     + '</div>'
-    + '<span class="lat-orn" aria-hidden="true"><svg viewBox="0 0 54 10"><path d="M2 5h16M36 5h16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><path d="M27 1.7 30.3 5 27 8.3 23.7 5z" fill="currentColor"/></svg></span>'
     + '</section>';
 }
 function latBind() {
@@ -1666,14 +1664,6 @@ function latBind() {
     if (!document.getElementById('latCard')) { clearInterval(LAT.timer); LAT.timer = null; return; }
     change(true);
   }, LAT_PERIOD);
-  let first = false;
-  try { first = !localStorage.getItem(LAT_HINT_KEY); } catch (e) { first = false; }
-  const hand = document.getElementById('latHand');
-  if (first && hand) {
-    hand.classList.add('is-on');
-    try { localStorage.setItem(LAT_HINT_KEY, '1'); } catch (e) { /* ignore */ }
-    setTimeout(() => { hand.classList.remove('is-on'); }, 4200);
-  }
 }
 
 /* ---------------------- عدّاد رمضان (أسفل لوحة الرئيسية) ---------------------- */
