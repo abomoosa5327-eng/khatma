@@ -4281,8 +4281,9 @@ function whenFirstScreenReady(firstRender) {
       bar = document.createElement('div');
       bar.className = 'dl-bar';
       bar.innerHTML = '<span class="dl-bar-t"></span><span class="dl-bar-p"></span><i class="dl-bar-fill"></i>';
-      document.body.appendChild(bar);
-      document.body.classList.add('dl-on');
+      const host = document.querySelector('#view');
+      if (host && host.parentNode) host.parentNode.insertBefore(bar, host);
+      else document.body.appendChild(bar);
     }
     if (text) bar.querySelector('.dl-bar-t').textContent = text;
     bar.querySelector('.dl-bar-p').textContent = ar(pct) + '٪';
@@ -4290,7 +4291,6 @@ function whenFirstScreenReady(firstRender) {
   };
   const hideBar = () => {
     if (bar) { bar.remove(); bar = null; }
-    document.body.classList.remove('dl-on');
   };
   navigator.serviceWorker.addEventListener('message', (e) => {
     const d = e.data || {};

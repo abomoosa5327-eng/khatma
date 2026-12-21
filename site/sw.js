@@ -1,5 +1,5 @@
 /* ختمتي الشهرية — Service Worker */
-const VER = 'kh-221';
+const VER = 'kh-222';
 const CORE = [
   '/manifest.webmanifest',
   '/icon-192.png',
