@@ -163,7 +163,7 @@ async function api(path, { method = 'GET', body, blob } = {}) {
         throw off;
       }
     }
-    const e = new Error((data && data.error) || 'حدث خطأ'); e.status = res.status; throw e;
+    const e = new Error((data && data.error) || 'حدث خطأ'); e.status = res.status; e.data = data; throw e;
   }
   if (method === 'GET' && data) { S.offline = false; LDB.set('api:' + path, data); }
   return data;
@@ -960,12 +960,12 @@ VIEWS['/welcome'] = async (view) => {
     <div class="card">
       <h1 style="margin:0 0 6px">أهلًا بك في الختمة الشهرية والسنوية</h1>
       <p class="muted" style="margin:0 0 18px">اكتب اسمك الثلاثي أو كنيتك، وابدأ ختمتك الشهرية والسنوية.</p>
-      <div class="field"><label>الاسم الثلاثي أو الكنية</label>
+      <div class="field"><label>الاسم الثلاثي أو الكنية (بالعربي أو الإنجليزية)</label>
         <input class="input" id="wname" value="${esc(saved.name || '')}" placeholder="مثال: أحمد محمد علي أو أبو محمد" autocomplete="name">
         <p class="hint" style="margin-top:6px">الكنية مقبولة لمن لا يرغب في إظهار اسمه الحقيقي على البطاقات.</p></div>
-      <div class="field"><label>${TG_ICON} اسم المستخدم بالانجليزي أو اسم المستخدم على التليجرام</label>
+      <div class="field"><label>${TG_ICON} اختر اسم مستخدم بالانجليزي لنفسك</label>
         <input class="input" id="wtg" dir="ltr" value="${esc(saved.tgUser || '')}" placeholder="username" autocomplete="off">
-        <p class="hint" style="margin-top:6px">لا يلزم وجود حساب على تليجرام: يكفي أي اسم باللغة الإنجليزية. وإن كان لديك حساب على تليجرام فاكتبه، لأن البطاقات تُنشر تلقائيًا على تليجرام.</p></div>
+        <p class="hint" style="margin-top:6px">حروف إنجليزية وأرقام ومسافات، من 4 إلى 32 حرفًا. الاسم ده هو اللي تدخل بيه في أي وقت، ومش لازم يكون نفس اسمك على تليجرام.</p></div>
       <div class="field"><label>ذكر أم أنثى؟</label>
         <div class="seg" role="radiogroup" aria-label="الجنس">
           <label class="seg-opt"><input type="radio" name="wgender" value="male"><span>ذكر</span></label>
@@ -983,29 +983,47 @@ VIEWS['/welcome'] = async (view) => {
       </a>
     </div>
   </section>`;
-  const submit = async () => {
+  const askAltName = (sugg) => {
+    const m = modal(`<h3>الاسم مستخدم بالفعل</h3>
+      <p>لو ده حسابك، اكتب كلمة المرور الصح وادخل. ولو عايز حساب جديد، نعمله بالاسم ده: <b dir="ltr" style="display:inline-block;white-space:nowrap">${esc(sugg)}</b></p>
+      <div class="row" style="justify-content:flex-end;margin-top:16px;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost" data-x>رجوع</button>
+        <button class="btn btn-primary" data-ok style="white-space:nowrap">استخدم «<span dir="ltr" style="display:inline-block">${esc(sugg)}</span>»</button>
+      </div>`);
+    m.el.querySelector('[data-x]').onclick = () => { m.close(); const p = $('#wpass'); if (p) p.focus(); };
+    m.el.querySelector('[data-ok]').onclick = () => { m.close(); submit(true); };
+  };
+  const submit = async (acceptSuggestion) => {
     const name = $('#wname').value.trim().replace(/\s+/g, ' ');
     const tgUser = $('#wtg').value.trim().replace(/^@/, '');
     const password = $('#wpass').value;
     const gEl = document.querySelector('input[name="wgender"]:checked');
     const gender = gEl ? gEl.value : '';
     if (name.trim().length < 2) return toast('اكتب اسمك أو كنيتك');
-    if (!/^[a-zA-Z0-9_]{4,32}$/.test(tgUser)) return toast('اسم المستخدم يجب أن يتكون من 4 إلى 32 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية');
+    if (!/^[a-zA-Z0-9_ ]{4,32}$/.test(tgUser) || !/[a-zA-Z0-9_]/.test(tgUser)) return toast('اسم المستخدم: حروف إنجليزية وأرقام ومسافات، من 4 إلى 32 حرفًا');
     if (password.length < 8) return toast('كلمة المرور 8 أحرف على الأقل');
     if (gender !== 'male' && gender !== 'female') return toast('اختر ذكر أو أنثى');
     const btn = $('#wsave'); btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
+    const payload = { name, tgUser, password, gender, tz: tzGuess() };
+    if (acceptSuggestion) payload.acceptSuggestion = true;
     try {
-      const r = await api('/auth/enter', { method: 'POST', body: { name, tgUser, password, gender, tz: tzGuess() } });
-      await LDB.set('identity', { name, tgUser });
+      const r = await api('/auth/enter', { method: 'POST', body: payload });
+      const finalUser = (r && r.username) || tgUser;
+      await LDB.set('identity', { name, tgUser: finalUser });
+      const tgEl = $('#wtg'); if (tgEl) tgEl.value = finalUser;
       S.me = r.user; S.mePayload = null; S.offline = false;
-      toast(r.created ? 'تم إنشاء حسابك، فلنبدأ' : 'أهلًا بعودتك، تم استرجاع تقدّمك');
+      toast(r.created ? (r.username ? 'تم إنشاء حسابك باسم «' + r.username + '»' : 'تم إنشاء حسابك، فلنبدأ') : 'أهلًا بعودتك، تم استرجاع تقدّمك');
       go('/app'); route();
     } catch (e) {
       btn.disabled = false; btn.textContent = 'حفظ';
+      if (e.status === 409 && e.data && e.data.code === 'username_taken' && e.data.suggestion) {
+        askAltName(e.data.suggestion);
+        return;
+      }
       toast(e.message || 'تعذّر الحفظ، حاول مرة أخرى');
     }
   };
-  $('#wsave').onclick = submit;
+  $('#wsave').onclick = () => submit();
   $('#wtg').onkeydown = (e) => { if (e.key === 'Enter') submit(); };
   $('#wpass').onkeydown = (e) => { if (e.key === 'Enter') submit(); };
 };
@@ -1172,7 +1190,7 @@ function authShell(inner) {
   </div>`;
 }
 
-/* ---- الدخول والتسجيل من صفحة الترحيب فقط: اسم ثلاثي + اسم المستخدم على تليجرام ---- */
+/* ---- الدخول والتسجيل من صفحة الترحيب فقط: الاسم + اسم المستخدم ---- */
 const authEntry = () => go(S.me ? '/app' : '/welcome');
 VIEWS['/login'] = async () => { authEntry(); };
 VIEWS['/register'] = async () => { authEntry(); };
@@ -3797,9 +3815,9 @@ VIEWS['/settings'] = async (view) => {
       <button class="btn btn-ghost" id="shareSite" type="button" style="width:100%"><span aria-hidden="true">↗</span> شارك الموقع</button>
     </div>
     <div class="card" style="max-width:560px">
-      <div class="field"><label>الاسم الثلاثي أو الكنية</label><input class="input" id="sname" placeholder="مثال: أحمد محمد علي أو أبو محمد" value="${esc(S.me.name || '')}"></div>
-      <div class="field"><label>اسم المستخدم على تليجرام</label><input class="input" id="stg" dir="ltr" value="${esc(S.me.telegram_username || '')}" placeholder="username"></div>
-      <p class="hint" style="margin:0 0 10px">يمكنك تعديل الاسم واسم المستخدم في أي وقت وبأي عدد من المرات. الاسم الجديد يظهر على البطاقات القادمة، واسم المستخدم الجديد هو الذي يُذكر في رسائل الجروب.</p>
+      <div class="field"><label>الاسم الثلاثي أو الكنية (بالعربي أو الإنجليزية)</label><input class="input" id="sname" placeholder="مثال: أحمد محمد علي أو أبو محمد" value="${esc(S.me.name || '')}"></div>
+      <div class="field"><label>اسم المستخدم</label><input class="input" id="stg" dir="ltr" value="${esc(S.me.telegram_username || '')}" placeholder="username"></div>
+      <p class="hint" style="margin:0 0 10px">يمكنك تعديل الاسم واسم المستخدم في أي وقت وبأي عدد من المرات. الاسم الجديد يظهر على البطاقات القادمة.</p>
       <button class="btn btn-primary" id="ssave" style="width:100%">حفظ</button>
       <p class="hint" id="sState" style="display:none;margin-top:10px"></p>
       <div class="divider"></div>
@@ -3839,7 +3857,7 @@ VIEWS['/settings'] = async (view) => {
     const name = $('#sname').value.trim().replace(/\s+/g, ' ');
     const tgUser = $('#stg').value.trim().replace(/^@/, '');
     if (name.trim().length < 2) return sayS('اكتب اسمك أو كنيتك.', true);
-    if (!/^[a-zA-Z0-9_]{4,32}$/.test(tgUser)) return sayS('اسم المستخدم على تليجرام يجب أن يتكون من 4 إلى 32 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية.', true);
+    if (!/^[a-zA-Z0-9_ ]{4,32}$/.test(tgUser) || !/[a-zA-Z0-9_]/.test(tgUser)) return sayS('اسم المستخدم: حروف إنجليزية وأرقام ومسافات، من 4 إلى 32 حرفًا.', true);
     const b = $('#ssave'); b.disabled = true; b.textContent = 'جارٍ الحفظ…';
     sayS('جارٍ الحفظ…', false);
     try {
@@ -3849,7 +3867,7 @@ VIEWS['/settings'] = async (view) => {
       S.me = r.user; S.mePayload = null;
       $('#sname').value = r.user.name || name;
       $('#stg').value = r.user.telegram_username || tgUser;
-      sayS('تم حفظ بياناتك. الاسم الجديد يظهر على البطاقات القادمة، واسم المستخدم الجديد يُذكر في رسائل الجروب.', false);
+      sayS('تم حفظ بياناتك. الاسم الجديد يظهر على البطاقات القادمة.', false);
       toast('تم حفظ بياناتك');
     } catch (e) {
       sayS(e.message || 'تعذّر الحفظ، حاول مرة أخرى.', true);

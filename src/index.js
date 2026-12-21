@@ -1520,10 +1520,22 @@ __name(logAttempt, "logAttempt");
 __name2(logAttempt, "logAttempt");
 __name22(logAttempt, "logAttempt");
 __name222(logAttempt, "logAttempt");
+async function freeTgName(env, display) {
+  const base = String(display || "").replace(/\s+/g, " ").trim() || "مستخدم";
+  for (let i = 2; i <= 99; i++) {
+    const suffix = " " + i;
+    const head = base.length + suffix.length > 32 ? base.slice(0, Math.max(2, 32 - suffix.length)).trim() : base;
+    const cand = head + suffix;
+    const row = await env.DB.prepare("SELECT id FROM users WHERE tg_key=?").bind(cand.toLowerCase()).first();
+    if (!row) return cand;
+  }
+  return base.slice(0, 24) + " " + Math.floor(Math.random() * 9000 + 1000);
+}
+__name(freeTgName, "freeTgName");
 async function enterAccount(req, env) {
   const b = await body(req) || {};
   const name = String(b.name || "").trim().replace(/\s+/g, " ");
-  const tg = String(b.tgUser || "").replace(/^@/, "").trim();
+  const tg = String(b.tgUser || "").replace(/^@/, "").replace(/[\s\u00A0]+/g, " ").trim();
   const tgKey = tg.toLowerCase();
   const password = String(b.password || "");
   const gRaw = String(b.gender || "").trim().toLowerCase();
@@ -1534,8 +1546,8 @@ async function enterAccount(req, env) {
     return bad("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0623\u0648 \u0643\u0646\u064A\u062A\u0643", 400);
   if (!gender)
     return bad("\u0627\u062E\u062A\u0631 \u0630\u0643\u0631 \u0623\u0648 \u0623\u0646\u062B\u0649", 400);
-  if (!/^[a-z0-9_]{4,32}$/.test(tgKey))
-    return bad("\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0639\u0644\u0649 \u062A\u0644\u064A\u062C\u0631\u0627\u0645 \u0628\u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A: \u062D\u0631\u0648\u0641 \u0648\u0623\u0631\u0642\u0627\u0645 \u0648\u0634\u0631\u0637\u0629 \u0633\u0641\u0644\u064A\u0629", 400);
+  if (tg.length < 4 || tg.length > 32 || !/^[a-zA-Z0-9_ ]+$/.test(tg) || !/[a-zA-Z0-9_]/.test(tg))
+    return bad("اسم المستخدم: حروف عربية أو إنجليزية وأرقام ومسافات، من 4 إلى 32 حرفًا", 400);
   if (password.length < 8)
     return bad("\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 8 \u0623\u062D\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644", 400);
   if (await rateLimit(env, tgKey, ip))
@@ -1571,7 +1583,27 @@ async function enterAccount(req, env) {
   const hash = await hashPassword(password, u.password_salt, pepper, it);
   if (!timingSafeEqual(hash, u.password_hash)) {
     await logAttempt(env, tgKey, ip, false);
-    return generic;
+    const wantAlt = b.acceptSuggestion === true || b.acceptSuggestion === 1 || b.acceptSuggestion === "1";
+    if (wantAlt) {
+      const alt = await freeTgName(env, tg);
+      const altKey = alt.toLowerCase();
+      const id2 = uid();
+      const salt2 = randomHex(16);
+      const hash3 = await hashPassword(password, salt2, pepper, it);
+      await env.DB.prepare("INSERT INTO users (id,name,telegram_username,tg_key,gender,password_hash,password_salt,role,created_at,status,tz) VALUES (?,?,?,?,?,?,?,'user',?,'active',?)").bind(id2, name, alt, altKey, gender, hash3, salt2, nowIso(), tzIn || TZ_DEFAULT).run();
+      try {
+        const act2 = await activeKhatma(env, id2);
+        if (!act2)
+          await createKhatmaForUser(env, id2, "current", tzIn || TZ_DEFAULT);
+      } catch (e) {
+        console.error("enter alt khatma failed", e.message);
+      }
+      const fresh2 = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(id2).first();
+      const token3 = await createSession(env, id2, req.headers.get("User-Agent"));
+      return json({ ok: true, created: true, username: alt, user: publicUser(fresh2) }, 200, { "Set-Cookie": sessionCookie(token3, 90 * 86400) });
+    }
+    const suggestion = await freeTgName(env, tg);
+    return json({ ok: false, error: "الاسم ده مستخدم بالفعل. لو ده حسابك اكتب كلمة المرور الصح، أو نعمل لك حساب باسم «" + suggestion + "».", code: "username_taken", suggestion }, 409);
   }
   await logAttempt(env, tgKey, ip, true);
   await env.DB.prepare("UPDATE users SET last_login_at=?, gender=COALESCE(gender, ?), tz=COALESCE(?, tz) WHERE id=?").bind(nowIso(), gender, tzIn, u.id).run();
@@ -1818,7 +1850,7 @@ __name222(ensureMonthlyKhatmas, "ensureMonthlyKhatmas");
 async function identity(req, env, current = null) {
   const b = await body(req) || {};
   const name = String(b.name || "").trim().replace(/\s+/g, " ");
-  const tg = String(b.tgUser || "").replace(/^@/, "").trim();
+  const tg = String(b.tgUser || "").replace(/^@/, "").replace(/[\s\u00A0]+/g, " ").trim();
   const tgKey = tg.toLowerCase();
   const gRaw = String(b.gender || "").trim().toLowerCase();
   const gender = gRaw === "male" || gRaw === "female" ? gRaw : "";
