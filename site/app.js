@@ -169,6 +169,24 @@ async function api(path, { method = 'GET', body, blob } = {}) {
   return data;
 }
 
+function mushafFallback(el, pageLabel) {
+  if (!el) return;
+  const box = el.parentElement;
+  if (!box || box.querySelector('.mpage-missing')) return;
+  el.style.display = 'none';
+  const d = document.createElement('div');
+  d.className = 'mpage-missing';
+  d.innerHTML = '<div class="mpage-missing-ic" aria-hidden="true">!</div>'
+    + '<p><b>صفحة ' + esc(pageLabel) + ' مش متاحة في النسخة الحالية من المصحف</b></p>'
+    + '<p class="muted">النسخة اللي على الموقع فيها جزء من صفحات المصحف بس، وبنستكمل الباقي. جرّب صفحة تانية من الأزرار تحت.</p>';
+  box.appendChild(d);
+}
+function clearMushafFallback(el) {
+  const box = el && el.parentElement;
+  const old = box && box.querySelector('.mpage-missing');
+  if (old) old.remove();
+  if (el) el.style.display = '';
+}
 function toast(msg, kind = '') {
   const t = el(`<div class="toast ${kind}">${esc(msg)}</div>`);
   $('#toasts').appendChild(t);
@@ -957,6 +975,8 @@ VIEWS['/baqara/read'] = async (view, query) => {
   const savePos = () => { try { localStorage.setItem(posKey(mus), String(pages[i])); } catch (e) { /* ignore */ } };
   const paint = () => {
     const p = pages[i];
+    clearMushafFallback(img);
+    img.onerror = () => mushafFallback(img, ar(p));
     img.src = srcOf(mus, p);
     img.alt = 'صفحة ' + ar(p) + ' من المصحف';
     pinfo.textContent = 'صفحة ' + ar(p) + ' · ' + ar(i + 1) + ' من ' + ar(pages.length);
@@ -2123,6 +2143,8 @@ VIEWS['/wird'] = async (view, query) => {
   const paint = () => {
     if (!pages.length) return;
     const p = pages[i];
+    clearMushafFallback(img);
+    img.onerror = () => mushafFallback(img, ar(p));
     img.src = srcOf(mus, p);
     img.alt = 'صفحة ' + ar(p) + ' من المصحف';
     pinfo.textContent = 'صفحة ' + ar(p) + ' · ' + ar(i + 1) + ' من ' + ar(pages.length);

@@ -1414,3 +1414,11 @@ body{background-image:
 .bq4-card .bq4-foot b{color:#e6c988;font-weight:800}
 
 .bq4-sec{background:none;border:0;padding:0;box-shadow:none;margin-top:14px}
+
+/* صفحة مصحف غير متاحة: بديل واضح بدل أيقونة الصورة المكسورة */
+.mpage-missing{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;
+  min-height:240px;padding:22px 18px;background:#fffdf7;border:1px dashed rgba(201,162,92,.65);border-radius:14px}
+.mpage-missing p{margin:0;line-height:1.8;color:#12304f;font-size:.92rem}
+.mpage-missing .muted{font-size:.82rem;color:#6b7d8f}
+.mpage-missing-ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(201,162,92,.16);color:#8a6a1f;font-weight:900;font-size:1.15rem}

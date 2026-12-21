@@ -4529,6 +4529,11 @@ var index_default = {
       if (!env.ASSETS)
         return new Response("Not found", { status: 404 });
       const assetRes = await env.ASSETS.fetch(request);
+      /* صفحات المصحف: لو الصفحة مش موجودة كملف، الـSPA بيرجّع HTML — نرجّع 404 صريح
+         عشان المتصفح ما يحاولش يرسم HTML مكان صورة وتظهر أيقونة مكسورة */
+      if (/^\/mushaf(-mad)?\//.test(url.pathname) && (assetRes.headers.get("content-type") || "").indexOf("text/html") >= 0) {
+        return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=60" } });
+      }
       const isNav = request.method === "GET" && (url.pathname === "/" || url.pathname === "/app" || url.pathname === "/index.html") && String(request.headers.get("accept") || "").indexOf("text/html") >= 0;
       if (isNav) {
         try {
