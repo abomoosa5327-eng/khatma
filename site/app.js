@@ -980,7 +980,7 @@ VIEWS['/baqara/read'] = async (view, query) => {
     img.src = srcOf(mus, p);
     img.alt = 'صفحة ' + ar(p) + ' من المصحف';
     pinfo.textContent = 'صفحة ' + ar(p) + ' · ' + ar(i + 1) + ' من ' + ar(pages.length);
-    sub.textContent = (mus === 'madinah' ? 'مصحف المدينة' : 'مصحف القيام') + ' · ' + ar(pages.length) + ' صفحة فقط';
+    sub.textContent = (mus === 'madinah' ? 'مصحف المدينة' : 'مصحف القيام') + ' · ' + ar(pages.length) + ' صفحة\u00a0فقط';
     if (swap) swap.textContent = mus === 'madinah' ? 'مصحف القيام (المحفز)' : 'مصحف المدينة';
     $('#prev').disabled = i === 0;
     $('#next').disabled = i === pages.length - 1;
@@ -2169,7 +2169,7 @@ VIEWS['/wird'] = async (view, query) => {
     }
     wsub.textContent = (juzSel ? 'الجزء ' + ar(juzSel) : juzPhrase(today)) +
       ' · ' + (mus === 'madinah' ? 'مصحف المدينة' : 'مصحف القيام (المحفز)') +
-      ' · ' + countWord(pages.length, 'page', ar) + ' فقط';
+      ' · ' + countWord(pages.length, 'page', ar) + '\u00a0فقط';
     const sw = $('#swapmus');
     if (sw) sw.textContent = mus === 'madinah' ? 'مصحف القيام (المحفز)' : 'مصحف المدينة';
     setZoom(1); paint();
