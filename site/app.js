@@ -980,8 +980,8 @@ VIEWS['/baqara/read'] = async (view, query) => {
     img.src = srcOf(mus, p);
     img.alt = 'صفحة ' + ar(p) + ' من المصحف';
     pinfo.textContent = 'صفحة ' + ar(p) + ' · ' + ar(i + 1) + ' من ' + ar(pages.length);
-    sub.textContent = (mus === 'madinah' ? 'مصحف المدينة' : 'المصحف المحفز') + ' · ' + ar(pages.length) + ' صفحة';
-    if (swap) { swap.textContent = mus === 'madinah' ? 'المصحف المحفز' : 'مصحف المدينة'; swap.style.display = 'none'; }
+    sub.textContent = (mus === 'madinah' ? 'مصحف المدينة' : 'المصحف المحفز') + ' · ' + ar(pages.length) + ' صفحة فقط';
+    if (swap) swap.textContent = mus === 'madinah' ? 'المصحف المحفز' : 'مصحف المدينة';
     $('#prev').disabled = i === 0;
     $('#next').disabled = i === pages.length - 1;
     const nx = pages[i + 1]; if (nx) { const im = new Image(); im.src = srcOf(mus, nx); }
@@ -2169,9 +2169,9 @@ VIEWS['/wird'] = async (view, query) => {
     }
     wsub.textContent = (juzSel ? 'الجزء ' + ar(juzSel) : juzPhrase(today)) +
       ' · ' + (mus === 'madinah' ? 'مصحف المدينة' : 'المصحف المحفز') +
-      ' · ' + countWord(pages.length, 'page', ar);
+      ' · ' + countWord(pages.length, 'page', ar) + ' فقط';
     const sw = $('#swapmus');
-    if (sw) sw.style.display = 'none';
+    if (sw) sw.textContent = mus === 'madinah' ? 'المصحف المحفز' : 'مصحف المدينة';
     setZoom(1); paint();
   };
 
