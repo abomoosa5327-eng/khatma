@@ -1431,5 +1431,7 @@ body{background-image:
   background:rgba(11,58,99,.94);color:#eaf2fb;font:700 .74rem/1.4 Cairo,system-ui,sans-serif;
   box-shadow:0 14px 34px -18px rgba(0,0,0,.55);overflow:hidden}
 .dl-bar-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* يحجز الشريط فراغه أسفل الصفحة فلا يغطّي أزرار التكبير أو التنقّل */
+body.dl-on{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 .dl-bar-p{flex:0 0 auto;font-variant-numeric:tabular-nums;color:#efd79a}
 .dl-bar-fill{position:absolute;inset-inline-start:0;bottom:0;height:3px;background:linear-gradient(90deg,#efd79a,#c9a25c);width:0;transition:width .4s}

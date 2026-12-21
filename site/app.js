@@ -4274,37 +4274,41 @@ function whenFirstScreenReady(firstRender) {
   const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   const getFlag = (k) => { try { return localStorage.getItem(k) === '1'; } catch (e) { return true; } };
   const setFlag = (k) => { try { localStorage.setItem(k, '1'); } catch (e) { /* ignore */ } };
-  let lastShellToast = 0;
   let bar = null;
-  const showBar = (pct) => {
+  // شريط واحد لكل التنزيل: ثابت في الأسفل، ويُحجز له فراغ في الصفحة فلا يغطّي أي زر
+  const showBar = (pct, text) => {
     if (!bar) {
       bar = document.createElement('div');
       bar.className = 'dl-bar';
-      bar.innerHTML = '<span class="dl-bar-t">تنزيل المصحف كامل للاستخدام بدون إنترنت</span><span class="dl-bar-p"></span><i class="dl-bar-fill"></i>';
+      bar.innerHTML = '<span class="dl-bar-t"></span><span class="dl-bar-p"></span><i class="dl-bar-fill"></i>';
       document.body.appendChild(bar);
+      document.body.classList.add('dl-on');
     }
+    if (text) bar.querySelector('.dl-bar-t').textContent = text;
     bar.querySelector('.dl-bar-p').textContent = ar(pct) + '٪';
     bar.querySelector('.dl-bar-fill').style.width = pct + '%';
   };
-  const hideBar = () => { if (bar) { bar.remove(); bar = null; } };
+  const hideBar = () => {
+    if (bar) { bar.remove(); bar = null; }
+    document.body.classList.remove('dl-on');
+  };
   navigator.serviceWorker.addEventListener('message', (e) => {
     const d = e.data || {};
     if (d.type === 'precache-progress') {
       const pct = Math.round((d.done / Math.max(1, d.total)) * 100);
-      if (d.tag === 'full') { showBar(pct); return; }
-      const now = Date.now();
-      if (now - lastShellToast > 9000) {
-        lastShellToast = now;
-        toast('جارٍ تحضير التطبيق… ' + ar(pct) + '٪');
-      }
+      showBar(pct, d.tag === 'full'
+        ? 'تنزيل المصحف كامل للاستخدام بدون إنترنت'
+        : 'جارٍ تحضير التطبيق للعمل بدون إنترنت');
     }
     if (d.type === 'precache-done') {
       if (d.tag === 'full') {
         setFlag(FULL_KEY);
-        hideBar();
-        toast('المصحف كامل جاهز للقراءة بدون إنترنت', 'gold');
+        showBar(100, 'تم تنزيل المصحف كاملًا، جاهز للقراءة بدون إنترنت');
+        setTimeout(hideBar, 2400);
       } else {
         setFlag(SHELL_KEY);
+        showBar(100, 'التطبيق جاهز للعمل بدون إنترنت');
+        setTimeout(hideBar, 1600);
       }
     }
   });
