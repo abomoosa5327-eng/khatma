@@ -980,8 +980,8 @@ VIEWS['/baqara/read'] = async (view, query) => {
     img.src = srcOf(mus, p);
     img.alt = 'صفحة ' + ar(p) + ' من المصحف';
     pinfo.textContent = 'صفحة ' + ar(p) + ' · ' + ar(i + 1) + ' من ' + ar(pages.length);
-    sub.textContent = (mus === 'madinah' ? 'مصحف المدينة' : 'المصحف المحفز') + ' · ' + ar(pages.length) + ' صفحة فقط';
-    if (swap) swap.textContent = mus === 'madinah' ? 'المصحف المحفز' : 'مصحف المدينة';
+    sub.textContent = (mus === 'madinah' ? 'مصحف المدينة' : 'مصحف القيام') + ' · ' + ar(pages.length) + ' صفحة فقط';
+    if (swap) swap.textContent = mus === 'madinah' ? 'مصحف القيام (المحفز)' : 'مصحف المدينة';
     $('#prev').disabled = i === 0;
     $('#next').disabled = i === pages.length - 1;
     const nx = pages[i + 1]; if (nx) { const im = new Image(); im.src = srcOf(mus, nx); }
@@ -2056,7 +2056,7 @@ VIEWS['/wird'] = async (view, query) => {
       <a class="btn btn-primary btn-sm" href="#/app">اذهب إلى لوحتي</a></div>`;
     return;
   }
-  const map = await mushafMap();           // المصحف المحفز: 122 صفحة، الجزء 4–5 صفحات
+  const map = await mushafMap();           // مصحف القيام (المحفز): 122 صفحة، الجزء 4–5 صفحات
   if (!map) {
     view.innerHTML = `<div class="card"><div class="err">تعذّر تحميل صفحات المصحف. أعد المحاولة بعد قليل.</div></div>`;
     return;
@@ -2111,7 +2111,7 @@ VIEWS['/wird'] = async (view, query) => {
       <p class="muted" id="wsub"></p>
       <div class="wird-tools">
         <button type="button" class="btn btn-ghost btn-sm" id="pickjuz">قراءة جزء آخر</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="swapmus">المصحف المحفز</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="swapmus">مصحف القيام (المحفز)</button>
       </div>
     </div>
     <div class="mushaf-stage" id="stage" tabindex="0" aria-label="صفحات المصحف">
@@ -2168,10 +2168,10 @@ VIEWS['/wird'] = async (view, query) => {
       if (idx > 0) i = idx;
     }
     wsub.textContent = (juzSel ? 'الجزء ' + ar(juzSel) : juzPhrase(today)) +
-      ' · ' + (mus === 'madinah' ? 'مصحف المدينة' : 'المصحف المحفز') +
+      ' · ' + (mus === 'madinah' ? 'مصحف المدينة' : 'مصحف القيام (المحفز)') +
       ' · ' + countWord(pages.length, 'page', ar) + ' فقط';
     const sw = $('#swapmus');
-    if (sw) sw.textContent = mus === 'madinah' ? 'المصحف المحفز' : 'مصحف المدينة';
+    if (sw) sw.textContent = mus === 'madinah' ? 'مصحف القيام (المحفز)' : 'مصحف المدينة';
     setZoom(1); paint();
   };
 
