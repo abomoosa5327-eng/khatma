@@ -2167,9 +2167,16 @@ VIEWS['/wird'] = async (view, query) => {
       const idx = saved ? pages.indexOf(saved) : -1;
       if (idx > 0) i = idx;
     }
-    wsub.textContent = (juzSel ? 'الجزء ' + ar(juzSel) : juzPhrase(today)) +
-      ' · ' + (mus === 'madinah' ? 'مصحف المدينة' : 'مصحف القيام (المحفز)') +
-      ' · ' + countWord(pages.length, 'page', ar).replace(/ /g, '\u00a0') + '\u00a0فقط';
+    // سطران صريحان: العنوان ثم عدد الصفحات، بلا فاصل معلّق في آخر السطر
+    wsub.textContent = '';
+    const l1 = document.createElement('span');
+    l1.className = 'wsub-l1';
+    l1.textContent = (juzSel ? 'الجزء ' + ar(juzSel) : juzPhrase(today)) +
+      ' · ' + (mus === 'madinah' ? 'مصحف المدينة' : 'مصحف القيام (المحفز)');
+    const l2 = document.createElement('span');
+    l2.className = 'wsub-l2';
+    l2.textContent = countWord(pages.length, 'page', ar).replace(/ /g, '\u00a0') + '\u00a0فقط';
+    wsub.appendChild(l1); wsub.appendChild(l2);
     const sw = $('#swapmus');
     if (sw) sw.textContent = mus === 'madinah' ? 'مصحف القيام (المحفز)' : 'مصحف المدينة';
     setZoom(1); paint();
