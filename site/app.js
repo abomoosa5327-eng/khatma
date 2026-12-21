@@ -25,7 +25,7 @@ const apiCreds = API_BASE ? 'include' : 'same-origin';
 /* --------------- صوت التنبيه ----------------
    صوت واحد قصير يُشغَّل والتطبيق مفتوح في المتصفح فقط.
    لا يُشغَّل تلقائيًا عند فتح الصفحة أبدًا. */
-const SOUND_URL = '/sounds/notify-ward.mp3';
+const SOUND_URL = '/sounds/notify.mp3';
 const SOUND_MUTE_KEY = 'khatma_sound_muted';
 const soundMuted = () => { try { return localStorage.getItem(SOUND_MUTE_KEY) === '1'; } catch (e) { return false; } };
 let __soundEl = null;
@@ -944,10 +944,10 @@ function bqAskModal() {
 const BQ_RANGES = { short: [2, 12], madinah: [2, 49] };
 VIEWS['/baqara/read'] = async (view, query) => {
   /* يمكن تحديد المصحف من الرابط: #/baqara/read?m=madinah */
-  let mus = ((query && query.get('m')) === 'madinah') ? 'madinah' : 'short', zoom = 1;
+  let mus = ((query && query.get('m')) === 'short') ? 'short' : 'madinah', zoom = 1;
   const pagesOf = (m) => { const r = BQ_RANGES[m]; const out = []; for (let p = r[0]; p <= r[1]; p++) out.push(p); return out; };
   const posKey = (m) => 'bq_read_' + m;
-  const srcOf = (m, n) => (m === 'madinah' ? '/mushaf-mad/' : '/mushaf/') + String(n).padStart(3, '0') + '.webp';
+  const srcOf = (m, n) => (m === 'madinah' ? '/mushaf-mad/' : '/mushaf/') + String(n).padStart(3, '0') + (m === 'madinah' ? '.png' : '.webp');
   let pages = pagesOf(mus);
   let i = (() => { const k = pages.indexOf(Number(localStorage.getItem(posKey(mus)))); return k >= 0 ? k : 0; })();
 
@@ -981,7 +981,7 @@ VIEWS['/baqara/read'] = async (view, query) => {
     img.alt = 'صفحة ' + ar(p) + ' من المصحف';
     pinfo.textContent = 'صفحة ' + ar(p) + ' · ' + ar(i + 1) + ' من ' + ar(pages.length);
     sub.textContent = (mus === 'madinah' ? 'مصحف المدينة' : 'المصحف المحفز') + ' · ' + ar(pages.length) + ' صفحة فقط';
-    swap.textContent = mus === 'madinah' ? 'المصحف المحفز' : 'مصحف المدينة';
+    if (swap) { swap.textContent = mus === 'madinah' ? 'المصحف المحفز' : 'مصحف المدينة'; swap.style.display = 'none'; }
     $('#prev').disabled = i === 0;
     $('#next').disabled = i === pages.length - 1;
     const nx = pages[i + 1]; if (nx) { const im = new Image(); im.src = srcOf(mus, nx); }
@@ -2065,9 +2065,9 @@ VIEWS['/wird'] = async (view, query) => {
   const MAD_START = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
   const madRange = (j) => ({ from: MAD_START[j - 1], to: j < 30 ? MAD_START[j] - 1 : 604 });
   const shortRange = (j) => { const r = map[j - 1]; return r ? { from: r.from, to: r.to } : null; };
-  const srcOf = (mus, n) => (mus === 'madinah' ? '/mushaf-mad/' : '/mushaf/') + String(n).padStart(3, '0') + '.webp';
+  const srcOf = (mus, n) => (mus === 'madinah' ? '/mushaf-mad/' : '/mushaf/') + String(n).padStart(3, '0') + (mus === 'madinah' ? '.png' : '.webp');
 
-  let mus = qMus || 'short';  // الافتراضي: المصحف المحفز، ويمكن تحديده من الرابط
+  let mus = qMus || 'madinah';  // الافتراضي: مصحف المدينة الكامل (604 صفحة)
   let juzSel = qJuz || null;  // null = ورد اليوم، أو جزء محدد من الرابط
   let i = 0, zoom = 1;
   // موضع القراءة: محفوظ على السيرفر لكل مستخدم/مصحف/يوم — نفس اليوم يكمل من آخر صفحة
@@ -4256,44 +4256,65 @@ function whenFirstScreenReady(firstRender) {
   if (S.me) setTimeout(() => maybeAskPush(), 2600);
 })();
 
-/* تحضير التطبيق للعمل بدون إنترنت: نزّل كل الملفات مرة واحدة، ثم فحص تحديث كل فتحة */
+/* تحضير التطبيق للعمل بدون إنترنت:
+   - قشرة التطبيق (٢ ميجا): تتزّل دايمًا بسرعة.
+   - التنزيل الكامل (صفحات المصحف + بيانات السنوي): بعد تثبيت التطبيق بس، وفي الخلفية بهدوء. */
 (function offlinePrep() {
   if (!('serviceWorker' in navigator)) return;
-  const KEY = 'khatma_precache_v1';
-  const done = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return true; } };
-  const mark = () => { try { localStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ } };
-  let lastToast = 0;
+  const SHELL_KEY = 'khatma_precache_v2';
+  const FULL_KEY = 'khatma_precache_full_v1';
+  const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  const getFlag = (k) => { try { return localStorage.getItem(k) === '1'; } catch (e) { return true; } };
+  const setFlag = (k) => { try { localStorage.setItem(k, '1'); } catch (e) { /* ignore */ } };
+  let lastShellToast = 0;
+  let bar = null;
+  const showBar = (pct) => {
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'dl-bar';
+      bar.innerHTML = '<span class="dl-bar-t">تنزيل المصحف كامل للاستخدام بدون إنترنت</span><span class="dl-bar-p"></span><i class="dl-bar-fill"></i>';
+      document.body.appendChild(bar);
+    }
+    bar.querySelector('.dl-bar-p').textContent = ar(pct) + '٪';
+    bar.querySelector('.dl-bar-fill').style.width = pct + '%';
+  };
+  const hideBar = () => { if (bar) { bar.remove(); bar = null; } };
   navigator.serviceWorker.addEventListener('message', (e) => {
     const d = e.data || {};
     if (d.type === 'precache-progress') {
       const pct = Math.round((d.done / Math.max(1, d.total)) * 100);
+      if (d.tag === 'full') { showBar(pct); return; }
       const now = Date.now();
-      if (now - lastToast > 9000) {
-        lastToast = now;
-        toast('جارٍ تحضير التطبيق للعمل بدون إنترنت… ' + ar(pct) + '٪');
+      if (now - lastShellToast > 9000) {
+        lastShellToast = now;
+        toast('جارٍ تحضير التطبيق… ' + ar(pct) + '٪');
       }
     }
     if (d.type === 'precache-done') {
-      mark();
-      toast('التطبيق جاهز للعمل بدون إنترنت', 'gold');
+      if (d.tag === 'full') {
+        setFlag(FULL_KEY);
+        hideBar();
+        toast('المصحف كامل جاهز للقراءة بدون إنترنت', 'gold');
+      } else {
+        setFlag(SHELL_KEY);
+      }
     }
   });
-  const start = async () => {
+  const send = async (type) => {
     try {
       const reg = await navigator.serviceWorker.ready;
-      if (navigator.onLine && !done() && reg.active) reg.active.postMessage({ type: 'precache' });
-      // فحص تحديث عند كل فتحة (لو فيه نت)
-      if (navigator.onLine) reg.update().catch(() => {});
+      if (reg.active && navigator.onLine) reg.active.postMessage({ type });
     } catch (e) { /* ignore */ }
   };
-  setTimeout(start, 2500);
+  const startFull = () => { if (isStandalone() && !getFlag(FULL_KEY)) send('precache-full'); };
+  window.addEventListener('appinstalled', () => { setTimeout(startFull, 1200); });
+  setTimeout(async () => {
+    if (!getFlag(SHELL_KEY)) send('precache');
+    try { const reg = await navigator.serviceWorker.ready; if (navigator.onLine) reg.update().catch(() => {}); } catch (e) { /* ignore */ }
+    startFull();
+  }, 2500);
   window.addEventListener('online', () => {
-    setTimeout(async () => {
-      try {
-        const reg = await navigator.serviceWorker.ready;
-        if (!done() && reg.active) reg.active.postMessage({ type: 'precache' });
-      } catch (e) { /* ignore */ }
-    }, 1500);
+    setTimeout(() => { if (!getFlag(SHELL_KEY)) send('precache'); startFull(); }, 1500);
   });
 })();
 

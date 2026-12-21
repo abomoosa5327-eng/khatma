@@ -1,5 +1,5 @@
 /* ختمتي الشهرية — Service Worker */
-const VER = 'kh-213';
+const VER = 'kh-214';
 const CORE = [
   '/manifest.webmanifest',
   '/icon-192.png',
@@ -156,10 +156,10 @@ async function notifyClients(msg) {
   } catch (e) { /* ignore */ }
 }
 
-async function precacheAll(force) {
+async function precacheAll(force, src, tag) {
   let list = [];
   try {
-    const res = await fetch('/precache.json', { cache: 'no-store' });
+    const res = await fetch(src || '/precache.json', { cache: 'no-store' });
     if (!res.ok) return;
     list = await res.json();
   } catch (e) { return; }
@@ -180,14 +180,16 @@ async function precacheAll(force) {
         if (res && res.ok) await cache.put(url, res.clone()); else failed++;
       } catch (e) { failed++; }
       done++;
-      if (done % 12 === 0 || done === total) notifyClients({ type: 'precache-progress', done: done, total: total });
+      if (done % 12 === 0 || done === total) notifyClients({ type: 'precache-progress', tag: tag || 'shell', done: done, total: total });
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
-  notifyClients({ type: 'precache-done', total: total, failed: failed });
+  notifyClients({ type: 'precache-done', tag: tag || 'shell', total: total, failed: failed });
 }
 
 self.addEventListener('message', (event) => {
   const d = event.data || {};
-  if (d.type === 'precache') event.waitUntil(precacheAll(!!d.force));
+  if (d.type === 'precache') event.waitUntil(precacheAll(!!d.force, '/precache.json', 'shell'));
+  /* التنزيل الكامل (كل صفحات المصحف + بيانات السنوي) — يبدأ بس بعد تثبيت التطبيق */
+  if (d.type === 'precache-full') event.waitUntil(precacheAll(false, '/precache-full.json', 'full'));
 });
