@@ -574,35 +574,71 @@ async function bqLoad() {
   return s;
 }
 
-function bqMapHTML(s) {
-  const list = (s && s.stages && s.stages.length) ? s.stages : [];
-  if (!list.length) return '';
-  const STEP = 96, TOP = 58, BOT = 74;
-  const H = TOP + (list.length - 1) * STEP + BOT;
-  const xOf = (i) => (i % 2 === 0 ? 74 : 26);
-  let segs = '';
-  for (let i = 1; i < list.length; i++) {
-    const a = [xOf(i - 1), TOP + (i - 1) * STEP], b = [xOf(i), TOP + i * STEP];
-    const d = 'M ' + a[0] + ' ' + a[1] + ' C ' + a[0] + ' ' + (a[1] + STEP / 2) + ', ' + b[0] + ' ' + (b[1] - STEP / 2) + ', ' + b[0] + ' ' + b[1];
-    const done = list[i].state === 'done';
-    segs += '<path d="' + d + '" class="bq-seg' + (done ? ' is-done' : '') + '"/>';
-  }
-  let items = '';
-  list.forEach((n, i) => {
-    const y = TOP + i * STEP;
-    const st = n.state || 'locked';
-    const ic = BQ_STAGE_IC[i] || BQ_STAGE_IC[0];
-    const badge = st === 'locked' ? '<em class="bq-lockb" aria-hidden="true">' + BQ_MINI_LOCK + '</em>' : '';
-    const tick = st === 'done' ? '<em class="bq-tick" aria-hidden="true">✓</em>' : '';
-    const here = st === 'current' ? '<em class="bq-soon">أنت هنا</em>' : '';
-    items += '<div class="bq-node is-' + st + ' k-stage" style="left:' + xOf(i) + '%;top:' + y + 'px">'
-      + here
-      + '<span class="bq-dot">' + ic + tick + badge + '</span>'
-      + '<span class="bq-cap"><i>يوم ' + ar(n.day) + '</i>' + esc(n.name) + '</span></div>';
-  });
-  return '<div class="bq-map" style="height:' + H + 'px">'
-    + '<svg class="bq-svg" viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + segs + '</svg>'
-    + items + '</div>';
+/* ===== مسار سورة البقرة — النسخة ٤ (يوم بيوم · ٢٠ مرحلة) =====
+   الدمج: استبدل bqMapHTML() القديمة بهذه، وأضف الـCSS في آخر styles.css،
+   واحتفظ بدالة esc() الموجودة في app.js.
+   البيانات المطلوبة: s.current.day = رقم اليوم المطلق في الرحلة (1-based).
+   الحسنات: perDay = BQ.letters.letters · mult = BQ.letters.multiplier.
+*/
+var BQ_BOUND=[1,3,7,10,14,21,30,45,60,90,120,150,180,270,300,365,500,730,1000,1095];
+var BQ_STAGE_NAMES=['البداية','الانطلاق','التقدم','العزيمة','الاستقامة','الإتقان','التمكين','الرسوخ','الصدارة','الثبات','الدوام','الترقّي','الإحسان','الملازمة','الأثر','الريادة','القيادة','المثابرة','السبق','التمام'];
+var BQ_STAGE_TITLES=['أول خطوة','المنطلق','المتقدّم','صاحب العزيمة','المستقيم','المتقن','الممكَّن','الراسخ','الصادق','الثابت','المواصل','الصاعد','المحسن','الملازم','صاحب الأثر','الرائد','القائد','المثابر','السابق','صاحب التمام'];
+var BQ_HUES=[40,158,192,212,232,262,288,322,350,14,60,132,172,198,218,242,272,302,332,96];
+var BQ_SHAPES=[{c:'none',r:'50%'},{c:'polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)',r:'14%'},{c:'polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)',r:'16%'},{c:'polygon(50% 0,100% 50%,50% 100%,0 50%)',r:'16%'},{c:'none',r:'30%'},{c:'polygon(50% 0,100% 18%,100% 64%,50% 100%,0 64%,0 18%)',r:'18%'},{c:'polygon(50% 0,64% 9%,79% 6%,89% 18%,97% 31%,94% 46%,100% 58%,91% 70%,92% 85%,78% 90%,66% 98%,52% 93%,38% 100%,26% 91%,12% 90%,8% 76%,0 64%,6% 50%,1% 36%,11% 24%,18% 10%,34% 9%)',r:'20%'},{c:'polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)',r:'22%'},{c:'none',r:'22% 50% 22% 50%'},{c:'polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)',r:'12%'}];
+function bqStages(){var out=[],st=1;for(var i=0;i<BQ_BOUND.length;i++){out.push({no:i+1,name:BQ_STAGE_NAMES[i],title:BQ_STAGE_TITLES[i],from:st,to:BQ_BOUND[i],days:BQ_BOUND[i]-st+1,h:BQ_HUES[i],shape:BQ_SHAPES[i%BQ_SHAPES.length]});st=BQ_BOUND[i]+1;}return out;}
+function bqDayWord(n){var t=Math.abs(Number(n)||0),r=t%100;if(t===2)return 'يومان';if(r===0||r===1)return 'يوم';if(r===2)return 'يومان';if(r>=3&&r<=10)return 'أيام';return 'يومًا';}
+function bqStageFor(day){var list=bqStages();for(var i=0;i<list.length;i++){if(day<=list[i].to)return{i:i,st:list[i],list:list};}return{i:list.length-1,st:list[list.length-1],list:list};}
+function bqMapHTML(s){
+  var done=Math.max(0,Number(s&&s.total)||0);
+  var todayDone=!!(s&&s.today_done);
+  var day=Math.max(1, done + (todayDone?0:1));
+  var perDay=Number(BQ.letters&&BQ.letters.letters)||0, mult=Number(BQ.letters&&BQ.letters.multiplier)||10;
+  var hasanat=done*perDay*mult;
+  var f=bqStageFor(day), st=f.st, list=f.list, prev=list.slice(0, f.i).slice(-2);
+  var dayIn=day-st.from+1;
+  var shown=[], a=Math.max(st.from, day-6), b=Math.min(st.to, day+4);
+  for(var d=a;d<=b;d++) shown.push(d);
+  var STEP=96,PAD_TOP=118,PAD_BOT=90+prev.length*64,H=PAD_TOP+(shown.length-1)*STEP+PAD_BOT;
+  var xOf=function(i){return i%2===0?62:38;}, yOf=function(i){return H-PAD_BOT-i*STEP;};
+  var seedY=yOf(0)+46+prev.length*64, mileY=PAD_TOP-46, nowIdx=Math.max(0,shown.indexOf(day));
+  function curve(p,q){var my=(p[1]+q[1])/2;return 'M '+p[0]+' '+p[1]+' C '+p[0]+' '+my+', '+q[0]+' '+my+', '+q[0]+' '+q[1];}
+  var full=curve([xOf(0),seedY],[xOf(0),yOf(0)]),filled=full;
+  for(var i=1;i<shown.length;i++){var seg=curve([xOf(i-1),yOf(i-1)],[xOf(i),yOf(i)]);full+=' '+seg;if(i<=nowIdx)filled+=' '+seg;}
+  var nx=list[f.i+1]||null;
+  var h='<div class="bq4-card" style="--c:hsl('+st.h+',58%,48%);--c2:hsl('+st.h+',66%,64%);--c3:hsl('+st.h+',72%,82%);--cg:hsla('+st.h+',70%,60%,.45)">';
+  h+='<div class="bq4-hd"><b>مسار الرحلة</b><span>المرحلة '+st.no+' من '+list.length+'</span></div>';
+  h+='<div class="bq4-counter"><span class="k">حسنات سورة البقرة حتى الآن</span><div class="v">'+hasanat.toLocaleString('en-US')+'<small>حسنة</small></div>'
+   +'<div class="row"><span class="day">اليوم '+day+'</span><span class="of">اليوم '+dayIn+' من '+st.days+' في مرحلة '+st.name+'</span></div>'
+   +'<div class="bar"><i style="width:'+Math.round(dayIn/st.days*100)+'%"></i></div>'
+   +'<div class="tchip">لقب المرحلة: '+st.title+'</div></div>';
+  h+='<div class="bq4-lad"><div class="ladhd"><b>مراحل الرحلة</b><span>'+list.length+' مرحلة حتى اليوم '+BQ_BOUND[BQ_BOUND.length-1]+'</span></div><div class="ladwrap"><div class="ladscroll" id="bqLad">';
+  list.forEach(function(x,k){var cls=k<f.i?'done':(k===f.i?'now':(k===f.i+1?'nextst':''));
+    h+='<div class="st '+cls+'" style="--c:hsl('+x.h+',58%,52%)"><span class="sd" style="clip-path:'+x.shape.c+';border-radius:'+x.shape.r+'">'+x.to+'</span><span class="sn">'+x.name+'</span></div>';});
+  h+='</div></div></div>';
+  h+='<div class="bq4-vp" id="bqVp"><div class="bq4-canvas" style="height:'+H+'px">';
+  h+='<svg class="bq4-svg" viewBox="0 0 100 '+H+'" preserveAspectRatio="none"><path class="pbase" d="'+full+'"/><path class="pfill" d="'+filled+'"/></svg>';
+  prev.slice().reverse().forEach(function(ps,k){var y=seedY-46-k*64,x=xOf(0)===62?38:62;
+    h+='<div class="nd seal" style="left:'+x+'%;top:'+y+'px;clip-path:'+ps.shape.c+';border-radius:'+ps.shape.r+';--c:hsl('+ps.h+',58%,48%);--c2:hsl('+ps.h+',66%,64%);--cg:hsla('+ps.h+',70%,60%,.35)">✓</div>';
+    h+='<div class="lb" style="top:'+y+'px;'+(x>50?'left:6px;width:calc('+x+'% - 52px);text-align:right':'right:6px;width:calc('+(100-x)+'% - 52px);text-align:left')+'"><i>مرحلة '+ps.name+' — مكتملة</i><b>'+ps.days+' '+bqDayWord(ps.days)+'</b></div>';});
+  h+='<div class="nd seed" style="left:'+xOf(0)+'%;top:'+seedY+'px"></div><div class="seedcap" style="left:'+xOf(0)+'%;top:'+(seedY+22)+'px">البداية</div>';
+  var sh=st.shape;
+  shown.forEach(function(dd,i){var x=xOf(i),y=yOf(i),side=(x>50?'l':'r'),state=dd<day?'past':(dd===day?'now':'next');
+    h+='<div class="nd '+state+'" style="left:'+x+'%;top:'+y+'px;'+(state==='now'?('clip-path:'+sh.c+';border-radius:'+sh.r+';'):'')+'">'+(state==='past'?'✓':dd)+'</div>';
+    var w=side==='l'?'calc('+x+'% - 50px)':'calc('+(100-x)+'% - 50px)',pos=side==='l'?'left:6px;text-align:right':'right:6px;text-align:left';
+    if(state==='now'){h+='<div class="lb" style="top:'+y+'px;width:'+w+';'+pos+'"><i>اليوم '+dd+'</i><b>'+(todayDone?'أتممت اليوم بفضل الله':'عليك الدور اليوم')+'</b><small>'+(todayDone?'نراك غدًا في يوم جديد':'إنه ليقربك من الهدف')+'</small></div>'+(!todayDone?'<span class="badge" style="left:'+x+'%;top:'+(y-56)+'px;transform:translate(-50%,-50%)">ابدأ الآن</span>':'');}
+    else if(state==='next'){h+='<div class="lb w-next" style="top:'+y+'px;width:'+w+';'+pos+'"><i>اليوم '+dd+'</i><b>بانتظارك</b></div>';}});
+  if(nx){var mx=xOf(shown.length-1)===62?38:62;
+    h+='<div class="nd mile" style="left:'+mx+'%;top:'+mileY+'px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4h12l-2.5 4L18 12H6"/></svg></div>'
+     +'<div class="mchip" style="left:'+mx+'%;top:'+(mileY-40)+'px">بعدها: مرحلة '+nx.name+' · '+nx.days+' '+bqDayWord(nx.days)+'</div>';}
+  h+='</div></div>';
+  h+='<div class="bq4-foot"><b>'+done+'</b> '+bqDayWord(done)+' أُتمّت · المسار لا ينتهي</div></div>';
+  return h;
+}
+/* بعد الحقن: تمرير تلقائي */
+function bqMapAfterRender(){
+  var vp=document.getElementById('bqVp'); if(!vp)return;
+  var n=vp.querySelector('.nd.now'); if(n) vp.scrollTop=Math.max(0,n.offsetTop-vp.clientHeight*0.5);
+  var lad=document.getElementById('bqLad'); if(lad){var c=lad.querySelector('.st.now'); if(c) lad.scrollLeft=c.offsetLeft-lad.clientWidth/2+c.offsetWidth/2;}
 }
 
 function bqTitleCount(n) {
@@ -736,6 +772,7 @@ function bqRender() {
     + '</section>'
     + '<p class="bq-foot">تقدّمك محفوظ في حسابك وعلى هذا الجهاز، ويعود كما هو إن غيّرت هاتفك أو خرجت ثم عُدت.</p>'
     + '</div>';
+  try { bqMapAfterRender(); } catch (e) {}
   const sc = $('#bqScroll');
   if (sc) {
     const c = sc.querySelector('.bq-node.is-current');
