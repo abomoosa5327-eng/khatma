@@ -984,11 +984,12 @@ VIEWS['/welcome'] = async (view) => {
     </div>
   </section>`;
   const askAltName = (sugg) => {
-    const m = modal(`<h3>الاسم مستخدم بالفعل</h3>
-      <p>لو ده حسابك، اكتب كلمة المرور الصح وادخل. ولو عايز حساب جديد، نعمله بالاسم ده: <b dir="ltr" style="display:inline-block;white-space:nowrap">${esc(sugg)}</b></p>
-      <div class="row" style="justify-content:flex-end;margin-top:16px;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-ghost" data-x>رجوع</button>
-        <button class="btn btn-primary" data-ok style="white-space:nowrap">استخدم «<span dir="ltr" style="display:inline-block">${esc(sugg)}</span>»</button>
+    const m = modal(`<h3 style="margin:0 0 8px">الاسم مستخدم بالفعل</h3>
+      <p style="margin:0">لو ده حسابك، اكتب كلمة المرور الصح وادخل. أو نعمل لك حساب جديد بالاسم المقترح ده:</p>
+      <div dir="ltr" style="margin:12px 0 0;padding:10px 12px;border:1px solid rgba(18,80,138,.18);border-radius:12px;background:#f4f8fd;color:#0b3a63;font:800 .98rem/1.55 Cairo,system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;word-break:break-word;max-width:100%">${esc(sugg)}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+        <button class="btn btn-ghost" data-x style="flex:1 1 120px;min-width:0;white-space:normal">رجوع</button>
+        <button class="btn btn-primary" data-ok style="flex:2 1 170px;min-width:0;white-space:nowrap">استخدم المقترح</button>
       </div>`);
     m.el.querySelector('[data-x]').onclick = () => { m.close(); const p = $('#wpass'); if (p) p.focus(); };
     m.el.querySelector('[data-ok]').onclick = () => { m.close(); submit(true); };
