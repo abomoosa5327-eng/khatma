@@ -599,9 +599,9 @@ function bqMapHTML(s){
   var dayIn=day-st.from+1;
   var shown=[], a=Math.max(st.from, day-6), b=Math.min(st.to, day+4);
   for(var d=a;d<=b;d++) shown.push(d);
-  var STEP=96,PAD_TOP=118,PAD_BOT=90+prev.length*64,H=PAD_TOP+(shown.length-1)*STEP+PAD_BOT;
+  var STEP=132,PAD_TOP=180,PAD_BOT=110+prev.length*92,H=PAD_TOP+(shown.length-1)*STEP+PAD_BOT;
   var xOf=function(i){return i%2===0?62:38;}, yOf=function(i){return H-PAD_BOT-i*STEP;};
-  var seedY=yOf(0)+46+prev.length*64, mileY=PAD_TOP-46, nowIdx=Math.max(0,shown.indexOf(day));
+  var seedY=yOf(0)+100+prev.length*92, mileY=PAD_TOP-96, nowIdx=Math.max(0,shown.indexOf(day));
   function curve(p,q){var my=(p[1]+q[1])/2;return 'M '+p[0]+' '+p[1]+' C '+p[0]+' '+my+', '+q[0]+' '+my+', '+q[0]+' '+q[1];}
   var full=curve([xOf(0),seedY],[xOf(0),yOf(0)]),filled=full;
   for(var i=1;i<shown.length;i++){var seg=curve([xOf(i-1),yOf(i-1)],[xOf(i),yOf(i)]);full+=' '+seg;if(i<=nowIdx)filled+=' '+seg;}
@@ -618,19 +618,19 @@ function bqMapHTML(s){
   h+='</div></div></div>';
   h+='<div class="bq4-vp" id="bqVp"><div class="bq4-canvas" style="height:'+H+'px">';
   h+='<svg class="bq4-svg" viewBox="0 0 100 '+H+'" preserveAspectRatio="none"><path class="bq4-pbase" d="'+full+'"/><path class="bq4-pfill" d="'+filled+'"/></svg>';
-  prev.slice().reverse().forEach(function(ps,k){var y=seedY-46-k*64,x=xOf(0)===62?38:62;
+  prev.slice().reverse().forEach(function(ps,k){var y=seedY-100-k*92,x=xOf(0)===62?38:62;
     h+='<div class="bq4-nd bq4-seal" style="left:'+x+'%;top:'+y+'px;clip-path:'+ps.shape.c+';border-radius:'+ps.shape.r+';--c:hsl('+ps.h+',58%,48%);--c2:hsl('+ps.h+',66%,64%);--cg:hsla('+ps.h+',70%,60%,.35)">✓</div>';
-    h+='<div class="bq4-lb" style="top:'+y+'px;'+(x>50?'left:6px;width:calc('+x+'% - 52px);text-align:right':'right:6px;width:calc('+(100-x)+'% - 52px);text-align:left')+'"><i>مرحلة '+ps.name+' — مكتملة</i><b>'+bqDayPhrase(ps.days)+'</b></div>';});
+    h+='<div class="bq4-lb" style="top:'+y+'px;'+(x>50?'left:6px;width:calc('+x+'% - 64px);text-align:right':'right:6px;width:calc('+(100-x)+'% - 64px);text-align:left')+'"><i>مرحلة '+ps.name+' — مكتملة</i><b>'+bqDayPhrase(ps.days)+'</b></div>';});
   h+='<div class="bq4-nd bq4-seed" style="left:'+xOf(0)+'%;top:'+seedY+'px"></div><div class="bq4-seedcap" style="left:'+xOf(0)+'%;top:'+(seedY+22)+'px">البداية</div>';
   var sh=st.shape;
   shown.forEach(function(dd,i){var x=xOf(i),y=yOf(i),side=(x>50?'l':'r'),state=dd<day?'bq4-past':(dd===day?'bq4-now':'bq4-next');
     h+='<div class="bq4-nd '+state+'" style="left:'+x+'%;top:'+y+'px;'+(state==='bq4-now'?('clip-path:'+sh.c+';border-radius:'+sh.r+';'):'')+'">'+(state==='bq4-past'?'✓':dd)+'</div>';
-    var w=side==='l'?'calc('+x+'% - 50px)':'calc('+(100-x)+'% - 50px)',pos=side==='l'?'left:6px;text-align:right':'right:6px;text-align:left';
-    if(state==='bq4-now'){h+='<div class="bq4-lb" style="top:'+y+'px;width:'+w+';'+pos+'"><i>اليوم '+dd+'</i><b>'+(todayDone?'أتممت اليوم بفضل الله':'عليك الدور اليوم')+'</b><small>'+(todayDone?'نراك غدًا في يوم جديد':'إنه ليقربك من الهدف')+'</small></div>'+(!todayDone?'<span class="bq4-badge" style="left:'+x+'%;top:'+(y-56)+'px;transform:translate(-50%,-50%)">ابدأ الآن</span>':'');}
+    var w=side==='l'?'calc('+x+'% - 64px)':'calc('+(100-x)+'% - 64px)',pos=side==='l'?'left:6px;text-align:right':'right:6px;text-align:left';
+    if(state==='bq4-now'){h+='<div class="bq4-lb" style="top:'+y+'px;width:'+w+';'+pos+'"><i>اليوم '+dd+'</i><b>'+(todayDone?'أتممت اليوم بفضل الله':'عليك الدور اليوم')+'</b><small>'+(todayDone?'نراك غدًا في يوم جديد':'إنه ليقربك من الهدف')+'</small>'+(!todayDone?'<span class="bq4-badge">ابدأ الآن</span>':'')+'</div>';}
     else if(state==='bq4-next'){h+='<div class="bq4-lb bq4-w-next" style="top:'+y+'px;width:'+w+';'+pos+'"><i>اليوم '+dd+'</i><b>بانتظارك</b></div>';}});
   if(nx){var mx=xOf(shown.length-1)===62?38:62;
     h+='<div class="bq4-nd bq4-mile" style="left:'+mx+'%;top:'+mileY+'px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4h12l-2.5 4L18 12H6"/></svg></div>'
-     +'<div class="bq4-mchip" style="left:'+mx+'%;top:'+(mileY-40)+'px">بعدها: مرحلة '+nx.name+' · '+bqDayPhrase(nx.days)+'</div>';}
+     +'<div class="bq4-mchip" style="left:50%;top:'+mileY+'px">بعدها: مرحلة '+nx.name+'\u00A0·\u00A0'+bqDayPhrase(nx.days)+'</div>';}
   h+='</div></div>';
   h+='<div class="bq4-foot"><b>'+done+'</b> '+bqDayPhrase(done)+' أُتمّت · المسار لا ينتهي</div></div>';
   return h;
