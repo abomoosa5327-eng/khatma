@@ -44,19 +44,20 @@ async function shot(name){
 
 await p.goto(BASE + '/#/wird', { waitUntil:'networkidle' });
 await p.waitForTimeout(1200);
-report.wird_madinah = await shot('rename-wird-madinah-390.png');
+report.wird_madinah = await shot('rename2-wird-madinah-390.png');
 
 await p.click('#swapmus');
 await p.waitForTimeout(1500);
-report.wird_mohfiz = await shot('rename-wird-qiyam-390.png');
+report.wird_mohfiz = await shot('rename2-wird-qiyam-390.png');
+await p.setViewportSize({width:360,height:900}); await p.waitForTimeout(600); await p.screenshot({path:'/downloads/rename2-wird-qiyam-360.png'}); await p.setViewportSize({width:390,height:900}); await p.waitForTimeout(400);
 
 await p.goto(BASE + '/#/baqara/read', { waitUntil:'networkidle' });
 await p.waitForTimeout(1500);
-report.reader_madinah = await shot('rename-reader-madinah-390.png');
+report.reader_madinah = await shot('rename2-reader-madinah-390.png');
 
 await p.click('#bqSwap');
 await p.waitForTimeout(1500);
-report.reader_mohfiz = await shot('rename-reader-qiyam-390.png');
+report.reader_mohfiz = await shot('rename2-reader-qiyam-390.png');
 
 report.jsErrors = errs;
 console.log(JSON.stringify(report, null, 1));
