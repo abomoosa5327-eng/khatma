@@ -1433,3 +1433,16 @@ body{background-image:
 .dl-bar-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dl-bar-p{flex:0 0 auto;font-variant-numeric:tabular-nums;color:#efd79a}
 .dl-bar-fill{position:absolute;inset-inline-start:0;bottom:0;height:3px;background:linear-gradient(90deg,#efd79a,#c9a25c);width:0;transition:width .4s}
+
+
+/* ---------- مواقع شقيقة: شعاران بنفس المقاس تحت الصفحة ---------- */
+.site-foot{margin:30px 0 22px;padding:0 12px}
+.sister-row{display:flex;justify-content:center;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.sister{display:flex;flex-direction:column;align-items:center;gap:9px;width:132px;text-decoration:none;color:inherit}
+.sister-ic{width:96px;height:96px;border-radius:22px;background:#fff;border:1px solid rgba(18,80,138,.13);
+  box-shadow:0 10px 24px -16px rgba(11,58,99,.55);display:grid;place-items:center;padding:8px;overflow:hidden;
+  transition:transform .18s ease,box-shadow .18s ease}
+.sister-ic img{width:100%;height:100%;object-fit:contain;display:block}
+.sister-n{font:800 .84rem/1.4 Cairo,system-ui,sans-serif;color:#0b3d6b}
+.sister:active .sister-ic{transform:translateY(1px)}
+@media (hover:hover){.sister:hover .sister-ic{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(11,58,99,.6)}}
