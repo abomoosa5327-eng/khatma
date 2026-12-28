@@ -4538,7 +4538,7 @@ var index_default = {
       if (isNav) {
         try {
           const html = await assetRes.text();
-          const inject = '<link rel="stylesheet" href="/api/kahf.css?v=30"><script src="/api/kahf.js?v=30" defer><\/script>';
+          const inject = '<link rel="stylesheet" href="/api/kahf.css?v=31"><script src="/api/kahf.js?v=31" defer><\/script>';
           const out = html.indexOf("</body>") >= 0 ? html.replace("</body>", inject + "</body>") : html + inject;
           const h = new Headers(assetRes.headers);
           h.delete("content-length");
