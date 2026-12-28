@@ -148,7 +148,7 @@
       + '<button type="button" class="kh-sal-reset" id="khSalReset">تصفير العداد</button>'
       + '</section>'
       + '<section class="bq-set" aria-label="الكهف"><div class="bq-set-row" role="button" tabindex="0" id="khPTrack"><div class="bq-set-txt"><b>مسار الكهف</b><small>ألقابك وسجل جُمَعك</small></div><span class="kh-arrow">‹</span></div>'
-      + '<div class="bq-set-row" role="button" tabindex="0" id="khPDua"><div class="bq-set-txt"><b>الأدعية</b><small>١٥٧ دعاء من الكتاب والسنة</small></div><span class="kh-arrow">‹</span></div></section>'
+      + '<div class="bq-set-row" role="button" tabindex="0" id="khPDua"><div class="bq-set-txt"><b>الأدعية</b><small>157 دعاء من الكتاب والسنة</small></div><span class="kh-arrow">‹</span></div></section>'
       + '<p class="bq-foot">' + lastLine(st) + '<br>وردك محفوظ في حسابك وعلى هذا الجهاز، ويعود كما هو إن غيّرت هاتفك.</p>'
       + '</div></div>';
     document.body.appendChild(ov);
@@ -256,6 +256,14 @@
   function pagesOf(m) { var r = RANGES[m], out = []; for (var p = r[0]; p <= r[1]; p++) out.push(p); return out; }
   function srcOf(m, n) { return (m === 'madinah' ? '/mushaf-mad/' : '/mushaf/') + String(n).padStart(3, '0') + (m === 'madinah' ? '.png' : '.webp'); }
   function posKey(m) { return 'kh_read_' + m; }
+  /* عدد الصفحات بالمطابقة العربية الصحيحة: «3 صفحات فقط» و«12 صفحة فقط» */
+  function pgWord(n) {
+    n = Number(n) || 0;
+    if (n === 1) return 'صفحة واحدة فقط';
+    if (n === 2) return 'صفحتان فقط';
+    if (n >= 3 && n <= 10) return NUMS(n) + ' صفحات فقط';
+    return NUMS(n) + ' صفحة فقط';
+  }
   function arf2(n) { return Number(n).toLocaleString('en-US'); }
 
   function openReader() {
@@ -295,7 +303,7 @@
       img.src = srcOf(R.mus, p);
       img.alt = 'صفحة ' + p + ' من المصحف';
       pinfo.textContent = 'صفحة ' + p + ' · ' + (R.i + 1) + ' من ' + pages2.length;
-      sub.textContent = (R.mus === 'madinah' ? 'مصحف المدينة' : 'مصحف القيام (المحفز)') + ' · ' + pages2.length + ' صفحة فقط';
+      sub.textContent = (R.mus === 'madinah' ? 'مصحف المدينة' : 'مصحف القيام (المحفز)') + ' · ' + pgWord(pages2.length);
       swap.textContent = R.mus === 'madinah' ? 'مصحف القيام (المحفز)' : 'مصحف المدينة';
       ov.querySelector('#khPrev2').disabled = R.i === 0;
       ov.querySelector('#khNext2').disabled = R.i === pages2.length - 1;
@@ -355,7 +363,7 @@
     ov.innerHTML = '<div class="kh-ov-top" style="background:#0b3a63"><b>مسار الكهف</b><button type="button" class="kh-x" id="khTX" aria-label="إغلاق">✕</button></div>'
       + '<div class="kh-shell"><div class="kh-wrap">'
       + '<div class="kh-stats" style="margin-top:0">'
-      + '<div class="kh-cell"><span>جمع محفوظة</span><b>' + NUMS(tot) + '</b></div>'
+      + '<div class="kh-cell"><span>جُمَع محفوظة</span><b>' + NUMS(tot) + '</b></div>'
       + '<div class="kh-cell"><span>متتابعة</span><b>' + NUMS(st.streak) + '</b></div>'
       + '<div class="kh-cell is-gold"><span>الحسنات بإذن الله</span><b>' + NUMS(tot * per) + '</b></div>'
       + '</div>'
