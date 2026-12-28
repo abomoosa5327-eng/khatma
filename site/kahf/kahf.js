@@ -8,7 +8,7 @@
   var S = { st: null, i: 0, ov: null, busy: false, duas: null };
   var KH_OV_CSS = 'position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:2147483000;display:flex;flex-direction:column;overflow:hidden;margin:0;padding:0';
 
-  function src(n) { return '/mushaf-mad/' + String(n).padStart(3, '0') + '.webp'; }
+  function src(n) { return '/mushaf-mad/' + String(n).padStart(3, '0') + '.png'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function cairoToday() {
     var p = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -32,7 +32,7 @@
     } catch (e) {}
     var d = document.createElement('div');
     d.textContent = msg;
-    d.style.cssText = 'position:fixed;inset-inline:16px;bottom:26px;z-index:10001;background:' + (bad ? '#8c2f2f' : '#0b3a63') + ';color:#fff;padding:14px 16px;border-radius:14px;font:700 .95rem/1.6 'PD',Cairo,system-ui,sans-serif;text-align:center;box-shadow:0 18px 40px -22px rgba(0,0,0,.6)';
+    d.style.cssText = 'position:fixed;inset-inline:16px;bottom:26px;z-index:10001;background:' + (bad ? '#8c2f2f' : '#0b3a63') + ';color:#fff;padding:14px 16px;border-radius:14px;font:700 .95rem/1.6 Cairo,system-ui,sans-serif;text-align:center;box-shadow:0 18px 40px -22px rgba(0,0,0,.6)';
     document.body.appendChild(d);
     setTimeout(function () { d.remove(); }, 3200);
   }
@@ -42,28 +42,34 @@
 
   function cardHTML(st) {
     var open = !!st.open;
-    var h = '<a class="ajrbar hcard khbar' + (open ? '' : ' is-locked') + '" id="khCard" ' + (open ? 'href="#"' : 'aria-disabled="true"') + '>';
-    h += '<span class="ab-ic hc-ic kh-ic">' + BOOK_IC + '</span>';
-    h += '<span class="kh-main"><span class="ab-t hc-t">قراءة سورة الكهف يوم الجمعة</span>'
-      + (open ? '' : '<span class="kh-note">يفتح الخميس والجمعة</span>') + '</span>';
-    h += '<span class="ab-go hc-go">' + (open ? 'افتح' : 'مقفول') + '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14 6l-6 6 6 6"/></svg></span>';
-    h += '</a>';
+    var tot = Number(st.total || 0);
+    var note = open
+      ? (st.done_this_week ? 'سجّلت قراءة هذه الجمعة' : 'لم تُسجّل هذه الجمعة بعد') + (tot ? ' · جُمَعك ' + NUMS(tot) : '')
+      : 'يفتح الخميس والجمعة' + (tot ? ' · جُمَعك ' + NUMS(tot) : '');
+    var h = '<div class="bq-set-row kh-row' + (open ? '' : ' is-locked') + '" id="khCard" role="button" tabindex="' + (open ? '0' : '-1') + '"' + (open ? '' : ' aria-disabled="true"') + '>';
+    h += '<div class="bq-set-txt"><b>قراءة سورة الكهف</b><small>' + note + '</small></div>';
+    h += '<span class="kh-arrow">‹</span>';
+    h += '</div>';
     return h;
   }
 
   function paint() {
-    var host = document.querySelector('.hcards');
-    if (!host || !S.st) return;
-    var oldW = host.querySelector('.kh-cellwrap');
-    if (oldW) oldW.remove();
-    var anchor = host.querySelector('.bqbar') || host.lastElementChild;
-    var wrapEl = document.createElement('div');
-    wrapEl.className = 'kh-cellwrap';
-    wrapEl.innerHTML = cardHTML(S.st);
-    if (anchor && anchor.nextSibling) host.insertBefore(wrapEl, anchor.nextSibling);
-    else host.appendChild(wrapEl);
-    var card = wrapEl.querySelector('#khCard');
-    if (card && S.st.open) card.addEventListener('click', function (e) { e.preventDefault(); openPage(); });
+    var wrapEl = document.querySelector('.bq-wrap');
+    if (!wrapEl || !S.st) return;
+    var old = document.querySelector('.kh-sec');
+    if (old) old.remove();
+    var sec = document.createElement('section');
+    sec.className = 'bq-set kh-sec';
+    sec.setAttribute('aria-label', 'سورة الكهف يوم الجمعة');
+    sec.innerHTML = '<div class="bq-set-head"><b>سورة الكهف يوم الجمعة</b><span>' + (S.st.open ? 'مفتوح اليوم' : 'الخميس والجمعة') + '</span></div>' + cardHTML(S.st);
+    var anchor = wrapEl.querySelector('.bq-set');
+    if (anchor) wrapEl.insertBefore(sec, anchor);
+    else wrapEl.appendChild(sec);
+    var card = sec.querySelector('#khCard');
+    if (card && S.st.open) {
+      card.addEventListener('click', function (e) { e.preventDefault(); openPage(); });
+      card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPage(); } });
+    }
   }
 
   /* ---------------- صفحة الكهف: الأرقام + المسار + فتح المصحف ---------------- */
@@ -239,7 +245,7 @@
 
   function watch() {
     var mo = new MutationObserver(function () {
-      if (document.querySelector('.hcards') && !document.querySelector('#khCard') && S.st) paint();
+      if (document.querySelector('.bq-wrap') && !document.querySelector('#khCard') && S.st) paint();
     });
     mo.observe(document.body, { childList: true, subtree: true });
   }
@@ -248,7 +254,7 @@
   var RANGES = { short: [60, 62], madinah: [293, 304] };
   var R = { mus: 'short', i: 0, zoom: 1 };
   function pagesOf(m) { var r = RANGES[m], out = []; for (var p = r[0]; p <= r[1]; p++) out.push(p); return out; }
-  function srcOf(m, n) { return (m === 'madinah' ? '/mushaf-mad/' : '/mushaf/') + String(n).padStart(3, '0') + '.webp'; }
+  function srcOf(m, n) { return (m === 'madinah' ? '/mushaf-mad/' : '/mushaf/') + String(n).padStart(3, '0') + (m === 'madinah' ? '.png' : '.webp'); }
   function posKey(m) { return 'kh_read_' + m; }
   function arf2(n) { return Number(n).toLocaleString('en-US'); }
 
@@ -289,8 +295,8 @@
       img.src = srcOf(R.mus, p);
       img.alt = 'صفحة ' + p + ' من المصحف';
       pinfo.textContent = 'صفحة ' + p + ' · ' + (R.i + 1) + ' من ' + pages2.length;
-      sub.textContent = (R.mus === 'madinah' ? 'مصحف المدينة' : 'المصحف المحفز') + ' · ' + pages2.length + ' صفحة فقط';
-      swap.textContent = R.mus === 'madinah' ? 'المصحف المحفز' : 'مصحف المدينة';
+      sub.textContent = (R.mus === 'madinah' ? 'مصحف المدينة' : 'مصحف القيام (المحفز)') + ' · ' + pages2.length + ' صفحة فقط';
+      swap.textContent = R.mus === 'madinah' ? 'مصحف القيام (المحفز)' : 'مصحف المدينة';
       ov.querySelector('#khPrev2').disabled = R.i === 0;
       ov.querySelector('#khNext2').disabled = R.i === pages2.length - 1;
       try { localStorage.setItem(posKey(R.mus), String(p)); } catch (e) {}
@@ -341,7 +347,7 @@
       return '<div class="kh-trow"><span class="kh-tnum">' + NUMS(t.n) + '</span><span class="kh-tmain"><b>' + esc(t.title) + '</b><small>' + esc(niceDate(t.date)) + '</small></span></div>';
     }).join('') || '<div class="kh-dua"><p>لم يُفتح لك لقب بعد. أتمّ قراءة الكهف في جمعة ليبدأ مسارك.</p></div>';
     var reads = (st.reads || []).map(function (r) {
-      return '<div class="kh-logrow"><span>' + esc(niceDate(r.friday_date)) + '</span><b>سورة الكهف كاملة · 12 صفحة</b></div>';
+      return '<div class="kh-logrow"><span>' + esc(niceDate(r.friday_date)) + '</span><b>سورة الكهف كاملة</b></div>';
     }).join('') || '<div class="kh-dua"><p>لم تُسجّل قراءة بعد.</p></div>';
     var ov = document.createElement('div');
     ov.className = 'kh-ov';
