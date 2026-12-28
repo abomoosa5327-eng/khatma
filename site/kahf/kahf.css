@@ -126,3 +126,11 @@
 .kh-sal-had p{margin:0;font-size:.78rem;line-height:1.95;color:#4f6070}
 .kh-sal-had cite{display:block;margin-top:6px;font-size:.7rem;color:#12508a;font-style:normal;font-weight:700}
 .kh-sal-reset{margin-top:10px;width:100%;min-height:40px;border-radius:12px;border:1px solid #cfdceb;background:#fff;color:#6a7c90;font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+
+/* ===== كارت الكهف داخل صفحة البقرة: صف بنفس هوية .bq-set ===== */
+.kh-sec .bq-set-row.kh-row{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px}
+.kh-row .bq-set-txt b{font-size:.9rem}
+.kh-row .kh-arrow{font-size:1.5rem;line-height:1}
+.kh-row.is-locked{opacity:.62;cursor:default}
+.kh-row:active{background:#f4f8fc}
+.kh-row:focus-visible{outline:2px solid #12508a;outline-offset:2px}
