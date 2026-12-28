@@ -83,6 +83,7 @@
 
   /* ---------------- طبقات التنقّل: رجوع خطوة واحدة ---------------- */
   var LAYERS = [];
+  var SKIP_POP = 0;
   function pushLayer(el, onClose) {
     LAYERS.push({ el: el, onClose: onClose });
     try { history.pushState({ khLayer: LAYERS.length }, ''); } catch (e) {}
@@ -93,10 +94,13 @@
     try { top.el.remove(); } catch (e) {}
     S.ov = LAYERS.length ? LAYERS[LAYERS.length - 1].el : null;
     if (!LAYERS.length) document.body.style.overflow = '';
-    if (!fromPop) { try { history.back(); } catch (e) {} }
+    /* لو الإغلاق من زر في الواجهة: نسحب سجلّ المتصفّح مرة واحدة بس،
+       ونتجاهل الـpopstate الناتج عنها عشان ما يتقفلش طبقتين مع بعض */
+    if (!fromPop) { SKIP_POP++; try { history.back(); } catch (e) { SKIP_POP--; } }
     return true;
   }
   window.addEventListener('popstate', function () {
+    if (SKIP_POP > 0) { SKIP_POP--; return; }
     if (LAYERS.length) closeTopLayer(true);
   });
   window.addEventListener('hashchange', function () { boot(); });
